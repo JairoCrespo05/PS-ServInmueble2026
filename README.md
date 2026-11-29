@@ -86,7 +86,7 @@ El módulo de facturas permite consultar el listado y el detalle, cargar nuevas 
 - `/facturas/{id}`: detalle y registro de pago total.
 - `/facturas/informe`: totales globales y tablas de facturas pendientes y pagadas, con búsqueda por inmueble, servicio o proveedor. La búsqueda filtra las filas, no los totales.
 
-El pago registra fecha, monto total y medio de pago; no admite pagos parciales ni adjuntos digitales en este alcance. La migración `AddInvoiceServicePeriodUniqueKey` evita duplicar una factura por servicio asociado y período.
+El pago registra fecha, monto total y medio de pago; no admite pagos parciales. El detalle de cada factura permite adjuntar por separado un comprobante de factura y, una vez pagada, un comprobante de pago. Cada tipo admite un archivo PDF o JPG de hasta 5 MB. Los archivos se guardan bajo `writable/uploads/comprobantes`, fuera del directorio público, y se consultan mediante un visor y endpoints que comprueban que la factura pertenezca al propietario autenticado. El visor ofrece una descarga explícita para ambos formatos. La migración `AddInvoiceReceipts` agrega las referencias de archivo a `facturas`; no se crea una entidad `Pago` independiente porque el pago actual forma parte de esa entidad. La migración `AddInvoiceServicePeriodUniqueKey` evita duplicar una factura por servicio asociado y período.
 
 Al registrar o modificar un inmueble, su superficie debe ser de al menos
 50 m². Esta validación no modifica registros existentes.

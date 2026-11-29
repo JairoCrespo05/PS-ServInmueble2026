@@ -97,8 +97,12 @@ $routes->group('facturas', [
     $routes->get('nueva', 'Facturas::new');
     $routes->get('informe', 'Facturas::report');
     $routes->get('(:num)', 'Facturas::show/$1');
+    $routes->get('(:num)/comprobante/(:segment)', 'Facturas::receiptViewer/$1/$2');
+    $routes->get('(:num)/comprobante/(:segment)/archivo', 'Facturas::viewReceipt/$1/$2');
+    $routes->get('(:num)/comprobante/(:segment)/descargar', 'Facturas::downloadReceipt/$1/$2');
     $routes->post('/', 'Facturas::create');
     $routes->post('(:num)/pago', 'Facturas::registerPayment/$1');
+    $routes->post('(:num)/comprobante/(:segment)', 'Facturas::attachReceipt/$1/$2');
 });
 
 

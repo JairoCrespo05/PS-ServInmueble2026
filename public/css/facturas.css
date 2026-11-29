@@ -839,6 +839,98 @@
   padding: 20px 22px;
 }
 
+.invoice-detail-layout--paid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.invoice-receipts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.invoice-receipts-layout.has-payment-receipt {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.invoice-receipt-card .invoice-list-head {
+  min-height: 92px;
+}
+
+.invoice-receipt-card .invoice-list-head p {
+  max-width: 46ch;
+  line-height: 1.5;
+}
+
+.invoice-receipt-existing {
+  margin: 0;
+  padding: 14px 22px 0;
+}
+
+.invoice-receipt-view {
+  min-height: 36px;
+  gap: 7px;
+  font-size: 11px;
+}
+
+.invoice-receipt-view .icon {
+  font-size: 18px;
+}
+
+.invoice-receipt-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 18px 22px 20px;
+}
+
+.invoice-receipt-form .field label {
+  color: var(--navy);
+  font-size: 11px;
+}
+
+.invoice-receipt-form input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #cbd5df;
+  border-radius: 9px;
+  padding: 5px;
+  background: #f8fafc;
+  color: var(--navy);
+  font: inherit;
+  font-size: 11px;
+}
+
+.invoice-receipt-form input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: 10px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 11px;
+  background: #e7f0f7;
+  color: var(--navy);
+  font: 600 11px Inter, sans-serif;
+  cursor: pointer;
+  transition: background-color .18s ease;
+}
+
+.invoice-receipt-form input[type="file"]::file-selector-button:hover {
+  background: #d7e7f3;
+}
+
+.invoice-receipt-form input[type="file"]:focus-visible {
+  outline: 3px solid rgb(45 98 142 / 24%);
+  outline-offset: 2px;
+}
+
+.invoice-receipt-form .button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+
 .invoice-payment-form .button {
   justify-self: start;
 }
@@ -860,6 +952,14 @@
 @media (max-width: 800px) {
   .invoice-detail-layout {
     grid-template-columns: 1fr;
+  }
+
+  .invoice-receipts-layout.has-payment-receipt {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-receipt-card .invoice-list-head {
+    min-height: auto;
   }
 
   .invoice-dashboard-metrics {
@@ -890,8 +990,13 @@
   }
 
   .invoice-form-grid,
-  .invoice-detail-grid {
+  .invoice-detail-grid,
+  .invoice-receipt-form {
     grid-template-columns: 1fr;
+  }
+
+  .invoice-receipt-form .button {
+    justify-self: stretch;
   }
 
   .invoice-report-totals {

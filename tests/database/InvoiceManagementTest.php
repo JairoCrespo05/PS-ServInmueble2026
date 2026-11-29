@@ -258,6 +258,110 @@ final class InvoiceManagementTest extends CIUnitTestCase
         $foreignDetail->assertStatus(404);
     }
 
+    public function testInvoiceDetailOffersSeparateReceiptActionsForInvoiceAndPaidPayment(): void
+    {
+        $ownerId = $this->createOwner('invoice-receipts-owner@example.test');
+        $associationId = $this->createServiceAssociation($ownerId, 'Casa Comprobantes');
+        $pendingInvoiceId = $this->createInvoice($associationId, '2026-10-01');
+        $paidInvoiceId = $this->createInvoice($associationId, '2026-09-01', 'Pagada', '800.00', [
+            'fecha_pago_realizado' => '2026-09-15',
+            'monto_abonado' => '800.00',
+            'medio_pago' => 'Transferencia',
+        ]);
+
+        $pending = $this->withSession(['user_id' => $ownerId])->get('facturas/' . $pendingInvoiceId);
+        $pending->assertStatus(200);
+        $pending->assertSee(site_url('facturas/' . $pendingInvoiceId . '/comprobante/factura'));
+        $pending->assertDontSee(site_url('facturas/' . $pendingInvoiceId . '/comprobante/pago'));
+        $pending->assertSee('Después de registrarlo vas a poder adjuntar su comprobante.');
+
+        $paid = $this->withSession(['user_id' => $ownerId])->get('facturas/' . $paidInvoiceId);
+        $paid->assertStatus(200);
+        $paid->assertSee(site_url('facturas/' . $paidInvoiceId . '/comprobante/factura'));
+        $paid->assertSee(site_url('facturas/' . $paidInvoiceId . '/comprobante/pago'));
+        $paid->assertDontSee('Registrar pago total');
+    }
+
+    public function testReceiptViewIsPrivateToTheInvoiceOwner(): void
+    {
+        $ownerId = $this->createOwner('invoice-receipt-access-owner@example.test');
+        $otherOwnerId = $this->createOwner('invoice-receipt-access-other@example.test');
+        $associationId = $this->createServiceAssociation($ownerId, 'Casa con comprobante');
+        $foreignAssociationId = $this->createServiceAssociation($otherOwnerId, 'Casa con comprobante ajeno');
+        $invoiceId = $this->createInvoice($associationId, '2026-10-01');
+        $foreignInvoiceId = $this->createInvoice($foreignAssociationId, '2026-10-01');
+        $storedName = bin2hex(random_bytes(16)) . '.pdf';
+        $directory = WRITEPATH . 'uploads/comprobantes';
+        if (! is_dir($directory)) {
+            mkdir($directory, 0775, true);
+        }
+        $path = $directory . DIRECTORY_SEPARATOR . $storedName;
+        file_put_contents($path, '%PDF-1.4 comprobante de prueba');
+
+        try {
+            $this->db->table('facturas')->where('id', $invoiceId)->update(['comprobante_factura' => $storedName]);
+            $this->db->table('facturas')->where('id', $foreignInvoiceId)->update(['comprobante_factura' => $storedName]);
+
+            $detail = $this->withSession(['user_id' => $ownerId])->get('facturas/' . $invoiceId);
+            $detail->assertStatus(200);
+            $detail->assertSee('Ver comprobante de factura');
+
+            $receiptViewer = $this->withSession(['user_id' => $ownerId])
+                ->get('facturas/' . $invoiceId . '/comprobante/factura');
+            $receiptViewer->assertStatus(200);
+            $receiptViewer->assertSee('Comprobante de factura');
+            $receiptViewer->assertSee(site_url('facturas/' . $invoiceId . '/comprobante/factura/descargar'));
+            $receiptViewer->assertSee(site_url('facturas/' . $invoiceId . '/comprobante/factura/archivo'));
+
+            $receiptFile = $this->withSession(['user_id' => $ownerId])
+                ->get('facturas/' . $invoiceId . '/comprobante/factura/archivo');
+            $receiptFile->assertStatus(200);
+            $this->assertSame('application/pdf', $receiptFile->response()->getHeaderLine('Content-Type'));
+            $this->assertStringContainsString('%PDF-1.4', $receiptFile->response()->getBody());
+
+            $download = $this->withSession(['user_id' => $ownerId])
+                ->get('facturas/' . $invoiceId . '/comprobante/factura/descargar');
+            $download->assertStatus(200);
+            $this->assertSame('application/pdf', $download->response()->getHeaderLine('Content-Type'));
+            $this->assertStringStartsWith(
+                'attachment;',
+                $download->response()->getHeaderLine('Content-Disposition')
+            );
+
+            $foreignReceipt = $this->withSession(['user_id' => $ownerId])
+                ->get('facturas/' . $foreignInvoiceId . '/comprobante/factura');
+            $foreignReceipt->assertStatus(404);
+
+            $foreignDownload = $this->withSession(['user_id' => $ownerId])
+                ->get('facturas/' . $foreignInvoiceId . '/comprobante/factura/descargar');
+            $foreignDownload->assertStatus(404);
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    public function testPaymentReceiptCannotBeViewedBeforePaymentIsRegistered(): void
+    {
+        $ownerId = $this->createOwner('invoice-unpaid-receipt-owner@example.test');
+        $associationId = $this->createServiceAssociation($ownerId, 'Casa pago pendiente');
+        $invoiceId = $this->createInvoice($associationId, '2026-10-01');
+
+        $this->db->table('facturas')
+            ->where('id', $invoiceId)
+            ->update(['comprobante_pago' => bin2hex(random_bytes(16)) . '.pdf']);
+
+        $response = $this->withSession(['user_id' => $ownerId])
+            ->get('facturas/' . $invoiceId . '/comprobante/pago');
+
+        $response->assertStatus(404);
+
+        $download = $this->withSession(['user_id' => $ownerId])
+            ->get('facturas/' . $invoiceId . '/comprobante/pago/descargar');
+        $download->assertStatus(404);
+    }
+
     public function testInvoiceListCanSearchPropertyServiceAndProviderAndFilterStatus(): void
     {
         $ownerId = $this->createOwner('invoice-filter-owner@example.test');
