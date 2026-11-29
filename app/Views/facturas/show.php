@@ -20,6 +20,7 @@ $paymentValue = static fn (string $field, string $fallback = ''): string => (str
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/servicios.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/invoice-shell.css') ?>?v=<?= filemtime(FCPATH . 'css/invoice-shell.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/facturas.css') ?>?v=<?= filemtime(FCPATH . 'css/facturas.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
@@ -52,8 +53,10 @@ $paymentValue = static fn (string $field, string $fallback = ''): string => (str
 
       <?php if ($success): ?><div class="notice" role="status"><?= esc($success) ?></div><?php endif ?>
       <?php if ($error): ?><div class="notice error" role="alert"><?= esc($error) ?></div><?php endif ?>
+      <?php if ($receiptSuccess): ?><div class="notice" role="status"><?= esc($receiptSuccess) ?></div><?php endif ?>
+      <?php if ($receiptError): ?><div class="notice error" role="alert"><?= esc($receiptError) ?></div><?php endif ?>
 
-      <div class="invoice-detail-layout">
+      <div class="invoice-detail-layout<?= $paid ? ' invoice-detail-layout--paid' : '' ?>">
         <section class="service-card invoice-detail-card" aria-labelledby="invoice-detail-title">
           <div class="invoice-list-head">
             <h2 id="invoice-detail-title">Datos de la factura</h2>
@@ -95,7 +98,7 @@ $paymentValue = static fn (string $field, string $fallback = ''): string => (str
             <div class="invoice-list-head">
               <div>
                 <h2 id="payment-title">Registrar pago total</h2>
-                <p>El importe abonado debe coincidir con el total de la factura.</p>
+                <p>El importe abonado debe coincidir con el total de la factura. Después de registrarlo vas a poder adjuntar su comprobante.</p>
               </div>
             </div>
             <?php if ($errors !== []): ?>
@@ -125,6 +128,58 @@ $paymentValue = static fn (string $field, string $fallback = ''): string => (str
                 </select>
               </div>
               <button class="button primary" type="submit">Registrar pago</button>
+            </form>
+          </section>
+        <?php endif ?>
+      </div>
+
+      <div class="invoice-receipts-layout<?= $paid ? ' has-payment-receipt' : '' ?>">
+        <section class="service-card invoice-receipt-card" aria-labelledby="invoice-receipt-title">
+          <div class="invoice-list-head">
+            <div>
+              <h2 id="invoice-receipt-title">Comprobante de factura</h2>
+              <p>PDF o JPG · Máximo 5 MB. Al cargar otro archivo, se reemplaza el anterior.</p>
+            </div>
+          </div>
+          <?php if ($factura['comprobante_factura']): ?>
+            <p class="invoice-receipt-existing">
+              <a class="button secondary invoice-receipt-view" href="<?= site_url('facturas/' . $factura['factura_id'] . '/comprobante/factura') ?>" target="_blank" rel="noopener">
+                <span class="icon" aria-hidden="true">visibility</span>Ver comprobante
+              </a>
+            </p>
+          <?php endif ?>
+          <form method="post" enctype="multipart/form-data" action="<?= site_url('facturas/' . $factura['factura_id'] . '/comprobante/factura') ?>" class="invoice-receipt-form">
+            <?= csrf_field() ?>
+            <div class="field">
+              <label for="comprobante-factura">Archivo de la factura</label>
+              <input id="comprobante-factura" name="comprobante" type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+            </div>
+            <button class="button primary" type="submit"><?= $factura['comprobante_factura'] ? 'Reemplazar' : 'Adjuntar comprobante' ?></button>
+          </form>
+        </section>
+
+        <?php if ($paid): ?>
+          <section class="service-card invoice-receipt-card" aria-labelledby="payment-receipt-title">
+            <div class="invoice-list-head">
+              <div>
+                <h2 id="payment-receipt-title">Comprobante de pago</h2>
+                <p>PDF o JPG · Máximo 5 MB. Al cargar otro archivo, se reemplaza el anterior.</p>
+              </div>
+            </div>
+            <?php if ($factura['comprobante_pago']): ?>
+              <p class="invoice-receipt-existing">
+                <a class="button secondary invoice-receipt-view" href="<?= site_url('facturas/' . $factura['factura_id'] . '/comprobante/pago') ?>" target="_blank" rel="noopener">
+                  <span class="icon" aria-hidden="true">visibility</span>Ver comprobante
+                </a>
+              </p>
+            <?php endif ?>
+            <form method="post" enctype="multipart/form-data" action="<?= site_url('facturas/' . $factura['factura_id'] . '/comprobante/pago') ?>" class="invoice-receipt-form">
+              <?= csrf_field() ?>
+              <div class="field">
+                <label for="comprobante-pago">Archivo del pago</label>
+                <input id="comprobante-pago" name="comprobante" type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+              </div>
+              <button class="button primary" type="submit"><?= $factura['comprobante_pago'] ? 'Reemplazar' : 'Adjuntar comprobante' ?></button>
             </form>
           </section>
         <?php endif ?>

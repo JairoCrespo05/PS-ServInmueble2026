@@ -6,8 +6,10 @@ use App\Models\FacturaModel;
 use App\Models\InmuebleServicioModel;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\Exceptions\DatabaseException;
-use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use DateTimeImmutable;
 
 class Facturas extends BaseController
@@ -15,6 +17,12 @@ class Facturas extends BaseController
     private const ESTADO_PENDIENTE = 'Pendiente';
     private const ESTADO_PAGADA = 'Pagada';
     private const ESTADO_VENCIDA = 'Vencida';
+    private const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+    private const RECEIPT_DIRECTORY = WRITEPATH . 'uploads/comprobantes';
+    private const RECEIPT_MIME_TYPES = [
+        'pdf' => 'application/pdf',
+        'jpg' => 'image/jpeg',
+    ];
     private const MEDIOS_PAGO = [
         'Transferencia',
         'Débito Automático',
@@ -56,6 +64,8 @@ class Facturas extends BaseController
                 'f.fecha_pago_realizado',
                 'f.monto_abonado',
                 'f.medio_pago',
+                'f.comprobante_factura',
+                'f.comprobante_pago',
                 'i.id AS inmueble_id',
                 'i.alias_nombre',
                 'i.tipo AS tipo_inmueble',
@@ -596,8 +606,235 @@ class Facturas extends BaseController
             'formData' => session()->getFlashdata('paymentFormData') ?? [],
             'success' => session()->getFlashdata('paymentSuccess'),
             'error' => session()->getFlashdata('paymentError'),
+            'receiptSuccess' => session()->getFlashdata('receiptSuccess'),
+            'receiptError' => session()->getFlashdata('receiptError'),
             'mediosPago' => self::MEDIOS_PAGO,
         ]);
+    }
+
+    public function attachReceipt(int $invoiceId, string $type): RedirectResponse
+    {
+        if (! in_array($type, ['factura', 'pago'], true)) {
+            throw PageNotFoundException::forPageNotFound('No se encontró el comprobante solicitado.');
+        }
+
+        $column = $type === 'factura' ? 'comprobante_factura' : 'comprobante_pago';
+        $invoice = $this->ownedInvoicesQuery()
+            ->where('f.id', $invoiceId)
+            ->get()
+            ->getRowArray();
+
+        if ($invoice === null) {
+            throw PageNotFoundException::forPageNotFound('No se encontró la factura solicitada.');
+        }
+
+        if ($type === 'pago' && $invoice['estado_factura'] !== self::ESTADO_PAGADA) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'Primero registrá el pago para adjuntar su comprobante.');
+        }
+
+        $file = $this->request->getFile('comprobante');
+        if ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'Seleccioná un archivo PDF o JPG.');
+        }
+
+        if (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'El archivo no puede superar los 5 MB.');
+        }
+
+        if (! $file->isValid()) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'No se pudo recibir el archivo. Intentá nuevamente.');
+        }
+
+        if ($file->getSize() > self::MAX_RECEIPT_BYTES) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'El archivo no puede superar los 5 MB.');
+        }
+
+        $mimeType = $file->getMimeType();
+        $clientExtension = strtolower($file->getClientExtension());
+        $extension = match (true) {
+            $mimeType === self::RECEIPT_MIME_TYPES['pdf'] && $clientExtension === 'pdf' => 'pdf',
+            $mimeType === self::RECEIPT_MIME_TYPES['jpg'] && in_array($clientExtension, ['jpg', 'jpeg'], true) => 'jpg',
+            default => null,
+        };
+
+        if ($extension === null) {
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'El archivo debe ser un PDF o una imagen JPG válida.');
+        }
+
+        $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
+        try {
+            $file->move(self::RECEIPT_DIRECTORY, $storedName);
+        } catch (HTTPException $exception) {
+            log_message('error', 'No se pudo almacenar un comprobante para la factura {id}: {message}', [
+                'id' => $invoiceId,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'No se pudo guardar el archivo. Intentá nuevamente.');
+        }
+
+        $oldName = $invoice[$column] ?? null;
+        try {
+            $ownedAssociations = db_connect()
+                ->table('inmueble_servicios isv')
+                ->select('isv.id')
+                ->join('inmuebles i', 'i.id = isv.inmueble_id')
+                ->where('i.usuario_id', $this->currentUserId());
+
+            $update = db_connect()
+                ->table('facturas')
+                ->where('id', $invoiceId)
+                ->whereIn('inmueble_servicio_id', $ownedAssociations);
+
+            if ($type === 'pago') {
+                $update->where('estado_factura', self::ESTADO_PAGADA);
+            }
+
+            $saved = $update->update([
+                $column => $storedName,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (DatabaseException $exception) {
+            $this->removeStoredReceipt($storedName);
+            log_message('error', 'No se pudo asociar el comprobante a la factura {id}: {message}', [
+                'id' => $invoiceId,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'No se pudo asociar el comprobante. Intentá nuevamente.');
+        }
+
+        if (! $saved || db_connect()->affectedRows() !== 1) {
+            $this->removeStoredReceipt($storedName);
+
+            return redirect()->to(site_url('facturas/' . $invoiceId))
+                ->with('receiptError', 'La factura cambió y no se pudo asociar el comprobante. Actualizá la página.');
+        }
+
+        if (is_string($oldName)) {
+            $this->removeStoredReceipt($oldName);
+        }
+
+        return redirect()->to(site_url('facturas/' . $invoiceId))
+            ->with('receiptSuccess', 'El comprobante se adjuntó correctamente.');
+    }
+
+    public function receiptViewer(int $invoiceId, string $type): string
+    {
+        $receipt = $this->findOwnedReceipt($invoiceId, $type);
+
+        return view('facturas/receipt', [
+            'factura' => $receipt['invoice'],
+            'tipoComprobante' => $type,
+            'extension' => $receipt['extension'],
+            'mimeType' => $receipt['mimeType'],
+            'archivoUrl' => site_url('facturas/' . $invoiceId . '/comprobante/' . $type . '/archivo'),
+            'descargaUrl' => site_url('facturas/' . $invoiceId . '/comprobante/' . $type . '/descargar'),
+        ]);
+    }
+
+    public function viewReceipt(int $invoiceId, string $type): ResponseInterface
+    {
+        return $this->receiptFileResponse($this->findOwnedReceipt($invoiceId, $type), false);
+    }
+
+    public function downloadReceipt(int $invoiceId, string $type): ResponseInterface
+    {
+        return $this->receiptFileResponse($this->findOwnedReceipt($invoiceId, $type), true);
+    }
+
+    /**
+     * @return array{
+     *     invoice: array<string, mixed>,
+     *     path: string,
+     *     extension: string,
+     *     mimeType: string,
+     *     type: string
+     * }
+     */
+    private function findOwnedReceipt(int $invoiceId, string $type): array
+    {
+        if (! in_array($type, ['factura', 'pago'], true)) {
+            throw PageNotFoundException::forPageNotFound('No se encontró el comprobante solicitado.');
+        }
+
+        $column = $type === 'factura' ? 'comprobante_factura' : 'comprobante_pago';
+        $invoice = $this->ownedInvoicesQuery()
+            ->where('f.id', $invoiceId)
+            ->get()
+            ->getRowArray();
+
+        if (
+            $invoice === null
+            || ($type === 'pago' && $invoice['estado_factura'] !== self::ESTADO_PAGADA)
+        ) {
+            throw PageNotFoundException::forPageNotFound('No se encontró el comprobante solicitado.');
+        }
+
+        $storedName = $invoice[$column] ?? null;
+        $path = is_string($storedName) ? $this->storedReceiptPath($storedName) : null;
+        if ($path === null || ! is_file($path)) {
+            throw PageNotFoundException::forPageNotFound('No se encontró el comprobante solicitado.');
+        }
+
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        return [
+            'invoice' => $invoice,
+            'path' => $path,
+            'extension' => $extension,
+            'mimeType' => self::RECEIPT_MIME_TYPES[$extension],
+            'type' => $type,
+        ];
+    }
+
+    /**
+     * @param array{path: string, extension: string, mimeType: string, type: string, invoice: array<string, mixed>} $receipt
+     */
+    private function receiptFileResponse(array $receipt, bool $download): ResponseInterface
+    {
+        $contents = file_get_contents($receipt['path']);
+        if ($contents === false) {
+            log_message('error', 'No se pudo leer el comprobante de la factura {id}.', [
+                'id' => $receipt['invoice']['factura_id'],
+            ]);
+            throw PageNotFoundException::forPageNotFound('No se pudo consultar el comprobante solicitado.');
+        }
+
+        $disposition = $download ? 'attachment' : 'inline';
+        $filename = 'comprobante-' . $receipt['type'] . '.' . $receipt['extension'];
+
+        return $this->response
+            ->setHeader('Content-Type', $receipt['mimeType'])
+            ->setHeader('Content-Disposition', $disposition . '; filename="' . $filename . '"')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setHeader('Cache-Control', 'private, no-store, max-age=0')
+            ->setBody($contents);
+    }
+
+    private function storedReceiptPath(string $storedName): ?string
+    {
+        if (preg_match('/\A[a-f0-9]{32}\.(?:pdf|jpg)\z/', $storedName) !== 1) {
+            return null;
+        }
+
+        return self::RECEIPT_DIRECTORY . DIRECTORY_SEPARATOR . $storedName;
+    }
+
+    private function removeStoredReceipt(string $storedName): void
+    {
+        $path = $this->storedReceiptPath($storedName);
+        if ($path !== null && is_file($path) && ! unlink($path)) {
+            log_message('error', 'No se pudo eliminar un comprobante reemplazado: {file}', ['file' => $storedName]);
+        }
     }
 
     public function report(): string
