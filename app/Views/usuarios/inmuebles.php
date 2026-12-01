@@ -10,8 +10,10 @@
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/usuarios.css') ?>?v=3">
+  <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
 </head>
-<body>
+<body class="user-properties-page">
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>
 
   <div class="main-wrapper" id="mainWrapper">
@@ -34,68 +36,112 @@
         <div>
           <div class="welcome-badge">Inmuebles asociados</div>
           <h1 class="page-title"><?= esc(trim($user['nombre'] . ' ' . $user['apellido'])) ?></h1>
-          <p class="page-subtitle">
-            <?= esc($user['email']) ?> · <?= count($properties) ?> inmueble(s)
-            <?php if (! $user['activo']): ?> · Cuenta dada de baja<?php endif ?>
-          </p>
+          <p class="page-subtitle"><?= esc($user['email']) ?></p>
+          <div class="user-properties-summary">
+            <span><?= count($properties) ?> <?= count($properties) === 1 ? 'inmueble asociado' : 'inmuebles asociados' ?></span>
+            <?php if (! $user['activo']): ?><span class="user-account-inactive">Cuenta dada de baja</span><?php endif ?>
+          </div>
         </div>
         <a class="btn btn-secondary" href="<?= site_url('usuarios') ?>">Volver al listado</a>
       </section>
 
-      <section class="card" aria-labelledby="userPropertiesTitle">
-        <div class="card-header">
-          <h2 class="card-title" id="userPropertiesTitle">Inmuebles e historial</h2>
+      <section class="user-property-list" aria-labelledby="userPropertiesTitle">
+        <div class="user-property-list-header">
+          <div>
+            <h2 id="userPropertiesTitle">Inmuebles e historial</h2>
+            <p>Detalle de las propiedades y los servicios asociados a esta cuenta.</p>
+          </div>
         </div>
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Alias</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">Superficie</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Domicilio</th>
-                <th scope="col">Servicios relacionados</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php if ($properties === []): ?>
-                <tr><td colspan="6">Este usuario todavía no tiene inmuebles asociados.</td></tr>
-              <?php else: ?>
-                <?php foreach ($properties as $property): ?>
-                  <tr>
-                    <td><?= esc($property['alias_nombre']) ?></td>
-                    <td><?= esc($property['tipo']) ?></td>
-                    <td><?= esc($property['superficie']) ?> m²</td>
-                    <td><?= esc($property['estado'] ?? 'Desconocido') ?><?= $property['estado_actividad'] === 'Inactivo' ? ' (Dado de baja)' : '' ?></td>
-                    <td>
-                      <?= esc(trim($property['calle'] . ' ' . $property['numero'])) ?>
-                      <?= esc($property['piso_dpto'] ?? '') ?>
-                      · <?= esc($property['ciudad']) ?>
-                      <?= ! empty($property['provincia']) ? ', ' . esc($property['provincia']) : '' ?>
-                    </td>
-                    <td>
-                      <?php $propertyServices = $servicesByProperty[(int) $property['id']] ?? []; ?>
-                      <?php if ($propertyServices === []): ?>
-                        Sin servicios asociados.
-                      <?php else: ?>
-                        <ul>
-                          <?php foreach ($propertyServices as $service): ?>
-                            <li>
-                              <?= esc($service['servicio_nombre']) ?>
-                              — <?= mb_strtolower(trim((string) $service['estado_asociacion'])) === 'inactivo' ? 'De baja' : 'Vigente' ?>
-                              · Estado operativo efectivo: <?= esc(trim((string) ($service['estado_efectivo'] ?? '')) !== '' ? $service['estado_efectivo'] : 'Desconocido') ?>
-                            </li>
-                          <?php endforeach ?>
-                        </ul>
-                      <?php endif ?>
-                    </td>
-                  </tr>
-                <?php endforeach ?>
-              <?php endif ?>
-            </tbody>
-          </table>
-        </div>
+        <?php if ($properties === []): ?>
+          <div class="user-property-empty">
+            <span class="user-property-empty-icon" aria-hidden="true">apartment</span>
+            <h3>Sin inmuebles asociados</h3>
+            <p>Este usuario todavía no tiene propiedades para mostrar.</p>
+          </div>
+        <?php else: ?>
+          <div class="user-property-grid">
+            <?php foreach ($properties as $property): ?>
+              <?php
+                $propertyServices = $servicesByProperty[(int) $property['id']] ?? [];
+                $isInactive = $property['estado_actividad'] === 'Inactivo';
+                $propertyType = (string) $property['tipo'];
+                $propertyIcon = match (mb_strtolower($propertyType)) {
+                    'casa' => 'home',
+                    'departamento' => 'apartment',
+                    default => 'storefront',
+                };
+                $address = trim(
+                    $property['calle'] . ' ' . $property['numero']
+                    . (trim((string) ($property['piso_dpto'] ?? '')) !== '' ? ', ' . $property['piso_dpto'] : '')
+                    . ' · ' . $property['ciudad']
+                    . (! empty($property['provincia']) ? ', ' . $property['provincia'] : '')
+                );
+                $propertyState = trim((string) ($property['estado'] ?? ''));
+              ?>
+              <article class="user-property-card">
+                <header class="user-property-card-header">
+                  <div class="user-property-identity">
+                    <span class="user-property-icon" aria-hidden="true"><?= esc($propertyIcon) ?></span>
+                    <div class="user-property-title">
+                      <h3><?= esc($property['alias_nombre']) ?></h3>
+                      <span>ID: INM-<?= esc(str_pad((string) $property['id'], 4, '0', STR_PAD_LEFT)) ?></span>
+                    </div>
+                  </div>
+                  <div class="user-property-statuses">
+                    <?php if ($isInactive): ?>
+                      <span class="user-property-badge state-color" data-state-domain="inmueble" data-state="dado de baja">Dado de baja</span>
+                    <?php else: ?>
+                      <span class="user-property-badge state-color" data-state-domain="inmueble" data-state="<?= esc(mb_strtolower($propertyState !== '' ? $propertyState : 'desconocido'), 'attr') ?>">
+                        <?= esc($propertyState !== '' ? $propertyState : 'Desconocido') ?>
+                      </span>
+                    <?php endif ?>
+                  </div>
+                </header>
+
+                <p class="user-property-address">
+                  <span class="user-property-symbol" aria-hidden="true">location_on</span>
+                  <span><?= esc($address) ?></span>
+                </p>
+
+                <dl class="user-property-facts">
+                  <div>
+                    <dt>Tipo de inmueble</dt>
+                    <dd><?= esc($propertyType) ?></dd>
+                  </div>
+                  <div>
+                    <dt>Superficie</dt>
+                    <dd><?= esc(number_format((float) $property['superficie'], 2, ',', '.')) ?> m²</dd>
+                  </div>
+                </dl>
+
+                <section class="user-property-services" aria-label="Servicios asociados">
+                  <div class="user-property-services-heading">
+                    <h4>Servicios asociados</h4>
+                    <span><?= count($propertyServices) ?></span>
+                  </div>
+                  <?php if ($propertyServices === []): ?>
+                    <p class="user-property-no-services">Sin servicios asociados.</p>
+                  <?php else: ?>
+                    <ul>
+                      <?php foreach ($propertyServices as $service): ?>
+                        <?php $associationInactive = mb_strtolower(trim((string) $service['estado_asociacion'])) === 'inactivo'; ?>
+                        <li>
+                          <span class="user-property-service-name"><?= esc($service['servicio_nombre']) ?></span>
+                          <span class="user-property-badge state-color" data-state-domain="vinculo" data-state="<?= $associationInactive ? 'inactivo' : 'activo' ?>">
+                            <?= $associationInactive ? 'De baja' : 'Vigente' ?>
+                          </span>
+                          <span class="user-property-service-state">
+                            Estado operativo: <?= esc(trim((string) ($service['estado_efectivo'] ?? '')) !== '' ? $service['estado_efectivo'] : 'Desconocido') ?>
+                          </span>
+                        </li>
+                      <?php endforeach ?>
+                    </ul>
+                  <?php endif ?>
+                </section>
+              </article>
+            <?php endforeach ?>
+          </div>
+        <?php endif ?>
       </section>
     </main>
   </div>
