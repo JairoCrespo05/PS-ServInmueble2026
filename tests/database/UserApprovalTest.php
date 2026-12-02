@@ -249,6 +249,30 @@ final class UserApprovalTest extends CIUnitTestCase
         $this->assertStringContainsString(RolModel::ROLE_OWNER, $allUsersTable[1]);
     }
 
+    public function testPendingRequestActionsShowAccessibleIcons(): void
+    {
+        $administrator = $this->registerTestUser('icons-admin@example.test');
+        $this->registerTestUser('icons-pending@example.test');
+        $administratorRoleId = (new RolModel())->getIdByName(RolModel::ROLE_ADMINISTRATOR);
+        $this->db->table('rol_usuario')
+            ->where('usuario_id', $administrator['userId'])
+            ->update(['rol_id' => $administratorRoleId]);
+        $this->db->table('usuarios')
+            ->where('id', $administrator['userId'])
+            ->update(['estado_solicitud' => UserModel::REQUEST_APPROVED]);
+
+        $response = $this->withSession(['user_id' => $administrator['userId']])->get('usuarios');
+        $response->assertOK();
+        $body = $response->response()->getBody();
+        foreach (['Aprobar', 'Rechazar'] as $action) {
+            $label = esc($action . ' solicitud de Usuario De Prueba', 'attr');
+            $this->assertMatchesRegularExpression(
+                '/aria-label="' . preg_quote($label, '/') . '"[^>]*>\s*<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="user-action-label" aria-hidden="true">' . $action . '<\/span><\/button>/s',
+                $body,
+            );
+        }
+    }
+
     public function testAdministratorApprovesPendingUserThroughProtectedCsrfRoute(): void
     {
         $administrator = $this->registerTestUser('approver@example.test');

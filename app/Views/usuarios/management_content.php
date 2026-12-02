@@ -289,17 +289,19 @@ foreach ($allUsers as $listedUser) {
                     </select>
                     <button
                       type="submit"
-                      class="btn btn-primary"
+                      class="btn btn-primary user-icon-action"
                       aria-label="<?= esc('Aprobar solicitud de ' . trim($pendingUser['nombre'] . ' ' . $pendingUser['apellido']), 'attr') ?>"
-                    >Aprobar</button>
+                      title="Aprobar"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4L19 6"></path></svg><span class="user-action-label" aria-hidden="true">Aprobar</span></button>
                   </form>
                   <form method="post" action="<?= site_url('admin/solicitudes/' . (int) $pendingUser['id'] . '/rechazar') ?>" onsubmit="return confirm('¿Rechazar esta solicitud? La cuenta quedará conservada y sin acceso.')">
                     <?= csrf_field() ?>
                     <button
                       type="submit"
-                      class="btn btn-danger"
+                      class="btn btn-danger user-icon-action"
                       aria-label="<?= esc('Rechazar solicitud de ' . trim($pendingUser['nombre'] . ' ' . $pendingUser['apellido']), 'attr') ?>"
-                    >Rechazar</button>
+                      title="Rechazar"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="user-action-label" aria-hidden="true">Rechazar</span></button>
                   </form>
                 </div>
               </td>

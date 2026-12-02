@@ -430,7 +430,8 @@
   line-height: 1.25;
 }
 
-.user-management .user-row-actions .user-icon-action {
+.user-management .user-row-actions .user-icon-action,
+.user-management .user-approval-actions .user-icon-action {
   display: inline-flex;
   width: 34px;
   min-width: 34px;
@@ -440,7 +441,8 @@
   padding: 0;
 }
 
-.user-management .user-row-actions .user-icon-action svg {
+.user-management .user-row-actions .user-icon-action svg,
+.user-management .user-approval-actions .user-icon-action svg {
   width: 16px;
   height: 16px;
   fill: none;
@@ -511,7 +513,7 @@
 
 .user-management .user-approval-actions {
   display: flex;
-  min-width: 230px;
+  min-width: 310px;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
@@ -520,9 +522,51 @@
 .user-management .approval-form {
   display: grid;
   min-width: 155px;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 110px auto;
   align-items: end;
   gap: 6px;
+}
+
+.user-management .user-approval-actions .user-icon-action {
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-left: 8px;
+  transition: width .2s ease;
+}
+
+.user-management .user-approval-actions .user-icon-action svg {
+  flex: 0 0 16px;
+}
+
+.user-management .user-approval-actions .user-action-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width .2s ease, opacity .2s ease, margin-left .2s ease;
+}
+
+.user-management .user-approval-actions .btn-primary .user-action-label {
+  color: #fff;
+}
+
+.user-management .user-approval-actions .user-icon-action:hover,
+.user-management .user-approval-actions .user-icon-action:focus-visible {
+  width: 100px;
+}
+
+.user-management .user-approval-actions .user-icon-action:hover .user-action-label,
+.user-management .user-approval-actions .user-icon-action:focus-visible .user-action-label {
+  max-width: 70px;
+  margin-left: 6px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-management .user-approval-actions .user-icon-action,
+  .user-management .user-approval-actions .user-action-label {
+    transition: none;
+  }
 }
 
 .user-management .approval-form label {
