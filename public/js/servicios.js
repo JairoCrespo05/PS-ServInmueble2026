@@ -2,6 +2,7 @@ const cards = [...document.querySelectorAll("[data-service-card]")];
 const searchInput = document.querySelector("#search-service");
 const categoryFilter = document.querySelector("#filter-category");
 const emptyState = document.querySelector("#empty-state");
+const serviceList = document.querySelector("#service-list");
 
 function filterServices() {
   const query = searchInput.value.trim().toLocaleLowerCase("es");
@@ -16,9 +17,10 @@ function filterServices() {
   });
 
   emptyState.classList.toggle("visible", visibleCount === 0);
+  serviceList.hidden = visibleCount === 0;
 }
 
-if (searchInput && categoryFilter && emptyState) {
+if (searchInput && categoryFilter && emptyState && serviceList) {
   searchInput.addEventListener("input", filterServices);
   categoryFilter.addEventListener("change", filterServices);
 }

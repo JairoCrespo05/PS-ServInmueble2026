@@ -1,0 +1,895 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"error-container":"#ffdad6","border-subtle":"#E2E8F0","on-surface-variant":"#43474d","on-surface":"#171c1f","status-warning":"#D97706","on-secondary":"#ffffff","status-danger":"#DC2626","primary-fixed":"#d1e4ff","tertiary-container":"#002c41","on-secondary-fixed":"#001d33","tertiary":"#001623","on-error-container":"#93000a","background":"#f6fafe","on-secondary-container":"#205883","on-primary-container":"#7a92b0","text-muted":"#627D98","primary-fixed-dim":"#b0c9e8","surface":"#f6fafe","secondary-fixed-dim":"#9acbfc","primary":"#00152a","on-primary":"#ffffff","surface-container-low":"#f0f4f8","on-tertiary-fixed-variant":"#094c6b","on-primary-fixed":"#011d35","surface-variant":"#dfe3e7","on-primary-fixed-variant":"#314863","surface-dim":"#d6dade","tertiary-fixed-dim":"#99cdf1","surface-white":"#FFFFFF","surface-container-highest":"#dfe3e7","surface-tint":"#49607c","surface-container":"#eaeef2","surface-container-high":"#e4e9ed","status-success":"#198754","secondary":"#2d628e","inverse-primary":"#b0c9e8","surface-container-lowest":"#ffffff","on-error":"#ffffff","surface-bright":"#f6fafe","tertiary-fixed":"#c7e7ff","on-secondary-fixed-variant":"#094a74","primary-container":"#102a43","secondary-fixed":"#cee5ff","secondary-container":"#9dceff","error":"#ba1a1a","on-tertiary":"#ffffff","outline-variant":"#c3c6ce","on-tertiary-container":"#6296b8","inverse-surface":"#2c3134","inverse-on-surface":"#edf1f5","outline":"#74777e","on-background":"#171c1f","on-tertiary-fixed":"#001e2e"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter-mobile":"1rem","margin-mobile":"1rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","space-xl":"2.5rem","space-lg":"1.5rem","margin":"2rem","gutter":"1.5rem"},"fontFamily":{"headline-md":["Manrope"],"numeric-data":["Inter"],"title-md":["Manrope"],"label-sm":["Inter"],"headline-lg-mobile":["Manrope"],"display-lg":["Manrope"],"label-md":["Inter"],"label-lg":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"body-sm":["Inter"],"headline-sm":["Manrope"],"headline-lg":["Manrope"],"display-lg-mobile":["Manrope"]},"fontSize":{"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"numeric-data":["14px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"500"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-lg-mobile":["30px",{"lineHeight":"38px","letterSpacing":"-0.01em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-primary-container z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all" id="app-sidebar"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-md flex items-center justify-between bg-primary"><div class="flex items-center gap-space-sm"><img alt="ServiInmueble Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XB9aG-hJ3k0p9eM3HNTwBej2AzIlU1g_HtJ17x5KNLFZd7hUxY4zR-aIjZSar7kB7Zx0uOmX5d-Qr8OOPct4_iafng1hGINmQ9anEXLpQQ0YgZASs_1TKIzOBaJcEGYOaaaVJSUhgerCm5lmwwATi5pPyRg88wVXfIj2NZdks_ujZcQEG4FjUIEvHK3MkKbLTrK5Z5acFDasjDj17KV9fH6skqeJWf4aTt8kgQBiUA"><span class="font-title-md text-title-md text-on-primary tracking-tight">ServiInmueble</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-secondary text-on-secondary font-semibold">v2.4</span></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md"><div class="px-space-sm pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary-container font-semibold">Propietario / Gestor</span></div><nav class="space-y-1 mb-space-lg" data-active-classes="bg-secondary text-on-secondary font-semibold"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="inicio-resumen" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="">Inicio / Resumen</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="gestion-de-inmuebles" href="#"><span class="material-symbols-outlined text-[20px]">apartment</span><span class="">Inmuebles</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg transition-colors bg-secondary text-on-secondary font-semibold" data-path="servicios-asociados" href="#"><span class="material-symbols-outlined text-[20px]">power</span><span class="">Servicios Asociados</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="gestion-de-facturas" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="">Facturas y Pagos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="informes-de-facturacion" href="#"><span class="material-symbols-outlined text-[20px]">bar_chart</span><span class="">Informes</span></a></nav><div class="px-space-sm pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary-container font-semibold">Administración</span></div><nav class="space-y-1" data-active-classes="bg-secondary text-on-secondary font-semibold"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="gestion-de-usuarios" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="">Usuarios</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-tertiary-container hover:text-on-secondary-container transition-colors" data-path="catalogo-de-tipos-de-servicios" href="#"><span class="material-symbols-outlined text-[20px]">category</span><span class="">Catálogo de Servicios</span></a></nav></div></div><div class="p-space-sm bg-tertiary-container"><nav class="space-y-1" data-active-classes="bg-secondary text-on-secondary font-semibold"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-secondary hover:text-on-secondary transition-colors" data-path="mi-perfil" href="#"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="">Mi Perfil</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-primary-container hover:bg-error hover:text-on-error transition-colors" data-path="iniciar-sesion" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span class="">Cerrar Sesión</span></a></nav></div></aside><div class="pl-64 transition-all" id="app-content-container"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-white z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all" id="app-top-header"><div class="flex items-center gap-space-md"><button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="p-2 -ml-2 mr-1 rounded-lg text-text-muted hover:text-primary hover:bg-surface-container transition-colors flex items-center justify-center" title="Contraer / Expandir menú lateral" aria-label="Contraer barra lateral"><span id="sidebar-toggle-icon" class="material-symbols-outlined text-[22px] transition-transform">menu_open</span></button><img alt="ServiInmueble Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XB9aG-hJ3k0p9eM3HNTwBej2AzIlU1g_HtJ17x5KNLFZd7hUxY4zR-aIjZSar7kB7Zx0uOmX5d-Qr8OOPct4_iafng1hGINmQ9anEXLpQQ0YgZASs_1TKIzOBaJcEGYOaaaVJSUhgerCm5lmwwATi5pPyRg88wVXfIj2NZdks_ujZcQEG4FjUIEvHK3MkKbLTrK5Z5acFDasjDj17KV9fH6skqeJWf4aTt8kgQBiUA"><span class="font-title-md text-title-md text-primary font-bold">ServiInmueble</span><div class="relative flex items-center ml-space-md"><span class="material-symbols-outlined absolute left-3 text-text-muted text-[20px]">search</span><input class="w-80 h-10 pl-10 pr-space-sm bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="Buscar propiedad, servicio o contrato..." type="text"></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg"><span class="material-symbols-outlined text-secondary text-[18px]">domain</span><select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer"><option>Torre Bella Vista (Unidad 402)</option><option>Complejo Las Acacias (Local 12)</option><option>Residencial Del Valle (Casa 7)</option></select></div><button class="relative p-2 rounded-lg text-text-muted hover:bg-surface-container hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-status-danger"></span></button><div class="flex items-center gap-space-sm pl-space-sm"><div class="text-right hidden sm:block"><span class="block font-label-lg text-label-lg text-on-surface leading-tight font-semibold">Lic. Martín Gómez</span><span class="block font-label-sm text-label-sm text-text-muted">Propietario / Gestor</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-low min-h-screen px-space-lg py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- Header Banner & Top Utility Area -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-space-xs text-text-muted font-label-sm uppercase tracking-wider">
+<span class="">Gestión Patrimonial</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-secondary font-semibold">Suministros &amp; Contratos</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Servicios Asociados a Inmuebles</h1>
+<p class="font-body-md text-body-md text-text-muted">Contratos, medidores y suministros vinculados por propiedad</p>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="px-space-md py-2 rounded-lg bg-surface-white hover:bg-surface-container text-primary font-label-lg text-label-lg transition-colors shadow-sm flex items-center gap-space-xs" onclick="toggleExportMenu()">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span class="">Exportar Padrón</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-secondary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-md hover:shadow-lg flex items-center gap-space-xs" onclick="openModal()">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span class="">+ Asociar Nuevo Servicio</span>
+</button>
+</div>
+</div>
+<!-- KPI Summary Banner with Visual Charts -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-muted block">Suministros Activos</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-primary font-bold">38</span>
+<span class="font-label-sm text-label-sm text-status-success font-semibold flex items-center">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> 92% operativo
+            </span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[26px]">bolt</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-body-sm text-body-sm text-text-muted">
+<span class="">Distribuido en 6 inmuebles</span>
+<!-- Inline Micro Bar SVG Chart -->
+<svg class="w-24 h-6" fill="none" viewBox="0 0 96 24">
+<rect class="fill-secondary opacity-40" height="16" rx="2" width="6" x="0" y="8"></rect>
+<rect class="fill-secondary opacity-60" height="20" rx="2" width="6" x="10" y="4"></rect>
+<rect class="fill-secondary opacity-40" height="14" rx="2" width="6" x="20" y="10"></rect>
+<rect class="fill-secondary opacity-80" height="22" rx="2" width="6" x="30" y="2"></rect>
+<rect class="fill-secondary" height="18" rx="2" width="6" x="40" y="6"></rect>
+<rect class="fill-secondary" height="21" rx="2" width="6" x="50" y="3"></rect>
+<rect class="fill-secondary opacity-80" height="17" rx="2" width="6" x="60" y="7"></rect>
+<rect class="fill-secondary opacity-60" height="13" rx="2" width="6" x="70" y="11"></rect>
+<rect class="fill-secondary opacity-90" height="19" rx="2" width="6" x="80" y="5"></rect>
+<rect class="fill-secondary" height="22" rx="2" width="6" x="90" y="2"></rect>
+</svg>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-muted block">En Revisión / Trámite</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-status-warning font-bold">3</span>
+<span class="font-label-sm text-label-sm text-status-warning font-semibold">Cambio de titular</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-status-warning">
+<span class="material-symbols-outlined text-[26px]">pending_actions</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-body-sm text-body-sm text-text-muted">
+<span class="">AySA, Metrogas y Edenor</span>
+<div class="flex -space-x-1.5 overflow-hidden">
+<span class="w-5 h-5 rounded-full bg-status-warning text-surface-white text-[10px] flex items-center justify-center font-bold">1</span>
+<span class="w-5 h-5 rounded-full bg-status-warning text-surface-white text-[10px] flex items-center justify-center font-bold">2</span>
+<span class="w-5 h-5 rounded-full bg-status-warning text-surface-white text-[10px] flex items-center justify-center font-bold">3</span>
+</div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-muted block">Próximos Vencimientos</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-status-danger font-bold">5</span>
+<span class="font-label-sm text-label-sm text-status-danger font-semibold">Próx. 72 horas</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-status-danger">
+<span class="material-symbols-outlined text-[26px]">notification_important</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-body-sm text-body-sm text-text-muted">
+<span class="text-status-danger font-medium">Total: $ 184.230,00</span>
+<a class="text-secondary font-label-sm text-label-sm hover:underline flex items-center gap-0.5" href="#">
+<span class="">Ver Facturas</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Filter & Control Toolbar -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm flex-1">
+<!-- Selector Inmueble -->
+<div class="relative min-w-[240px]">
+<label class="block font-label-sm text-label-sm text-text-muted mb-1">Inmueble Vinculado</label>
+<div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-text-muted text-[18px] mr-2">apartment</span>
+<select class="w-full bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer" id="filterProperty" onchange="filterServices()">
+<option value="all">Todos los Inmuebles (Todos)</option>
+<option value="Torre Bella Vista (402)">Torre Bella Vista - Unidad 402</option>
+<option value="Complejo Las Acacias">Complejo Las Acacias - Local 12</option>
+<option value="Residencial Del Valle">Residencial Del Valle - Casa 7</option>
+<option value="Edificio Libertador">Edificio Libertador - Piso 11 B</option>
+</select>
+</div>
+</div>
+<!-- Categoria Servicio -->
+<div class="relative min-w-[200px]">
+<label class="block font-label-sm text-label-sm text-text-muted mb-1">Categoría</label>
+<div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-text-muted text-[18px] mr-2">category</span>
+<select class="w-full bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer" id="filterCategory" onchange="filterServices()">
+<option value="all">Todas las categorías</option>
+<option value="Electricidad">Electricidad</option>
+<option value="Gas Natural">Gas Natural</option>
+<option value="Agua y Saneamiento">Agua / Saneamiento</option>
+<option value="Expensas">Expensas Ordinarias</option>
+<option value="Telecomunicaciones">Internet &amp; Conectividad</option>
+<option value="Tasas Municipales">Tasas Municipales (ABL)</option>
+</select>
+</div>
+</div>
+<!-- Estado -->
+<div class="relative min-w-[160px]">
+<label class="block font-label-sm text-label-sm text-text-muted mb-1">Estado</label>
+<div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-text-muted text-[18px] mr-2">tune</span>
+<select class="w-full bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer" id="filterStatus" onchange="filterServices()">
+<option value="all">Todos los estados</option>
+<option value="Activo">Activos</option>
+<option value="Pausado">Pausados</option>
+<option value="En revisión">En revisión</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Quick Search Input -->
+<div class="flex items-end gap-space-sm pt-2 lg:pt-0">
+<div class="relative w-full sm:w-72">
+<label class="block font-label-sm text-label-sm text-text-muted mb-1">Búsqueda Rápida</label>
+<div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-text-muted text-[18px] mr-2">search</span>
+<input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none placeholder:text-text-muted" id="searchInput" onkeyup="filterServices()" placeholder="N° de Cuenta, Medidor o Titular..." type="text">
+</div>
+</div>
+<button class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="resetFilters()" title="Restablecer Filtros">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+</button>
+</div>
+</div>
+<!-- Primary Suministros Table Card -->
+<div class="bg-surface-white rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="px-space-lg py-space-md bg-surface-white flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Suministros Vinculados</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-semibold" id="serviceCount">6 Registros</span>
+</div>
+<span class="font-label-sm text-label-sm text-text-muted hidden sm:inline">Última conciliación automática: Hoy 08:30 AM</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="servicesTable">
+<thead>
+<tr class="bg-surface-container-low text-text-muted font-label-md text-label-md uppercase tracking-wider">
+<th class="py-3 px-space-md font-semibold">Inmueble Vinculado</th>
+<th class="py-3 px-space-md font-semibold">Servicio &amp; Proveedor</th>
+<th class="py-3 px-space-md font-semibold">N° Cuenta / Contrato</th>
+<th class="py-3 px-space-md font-semibold">N° Medidor / CPE</th>
+<th class="py-3 px-space-md font-semibold">Titular &amp; Domicilio</th>
+<th class="py-3 px-space-md font-semibold text-center">Estado</th>
+<th class="py-3 px-space-md font-semibold text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle font-body-sm text-body-sm text-on-surface">
+<!-- Fila 1: Edenor -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Electricidad" data-property="Torre Bella Vista (402)" data-status="Activo">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">apartment</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Torre Bella Vista</span>
+<span class="font-body-sm text-body-sm text-text-muted">Unidad 402 - Piso 4</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 font-bold">
+<span class="material-symbols-outlined text-[20px]">electric_bolt</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">Edenor S.A.</span>
+<span class="font-label-sm text-label-sm text-text-muted">Electricidad Comercial</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">2394810294</span>
+<span class="font-label-sm text-label-sm text-text-muted">Contrato: #CN-8821</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-on-surface block">MED-994821-B</span>
+<span class="font-label-sm text-label-sm text-text-muted">Trifásico Digital</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Inversiones Del Prado S.A.</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Av. del Libertador 4402, CABA</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                Activo
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('Edenor S.A.', '2394810294', 'MED-994821-B')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('2394810294')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-warning transition-colors" onclick="toggleServiceStatus(this, 'Edenor S.A.')" title="Pausar Suministro">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('Edenor S.A.', '2394810294')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 2: Metrogas -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Gas Natural" data-property="Torre Bella Vista (402)" data-status="Activo">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">apartment</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Torre Bella Vista</span>
+<span class="font-body-sm text-body-sm text-text-muted">Unidad 402 - Piso 4</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
+<span class="material-symbols-outlined text-[20px]">local_fire_department</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">Metrogas</span>
+<span class="font-label-sm text-label-sm text-text-muted">Gas Natural Red</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">04-8930129-1</span>
+<span class="font-label-sm text-label-sm text-text-muted">Contrato: #MG-339</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-on-surface block">GAS-8472910</span>
+<span class="font-label-sm text-label-sm text-text-muted">CPE 00192934</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Martín Gómez</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Av. del Libertador 4402, CABA</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                Activo
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('Metrogas', '04-8930129-1', 'GAS-8472910')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('04-8930129-1')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-warning transition-colors" onclick="toggleServiceStatus(this, 'Metrogas')" title="Pausar Suministro">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('Metrogas', '04-8930129-1')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 3: AySA -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Agua y Saneamiento" data-property="Complejo Las Acacias" data-status="En revisión">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">store</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Complejo Las Acacias</span>
+<span class="font-body-sm text-body-sm text-text-muted">Local Comercial 12</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-cyan-50 flex items-center justify-center text-cyan-700 font-bold">
+<span class="material-symbols-outlined text-[20px]">water_drop</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">AySA</span>
+<span class="font-label-sm text-label-sm text-text-muted">Agua &amp; Saneamiento</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">11-92384-01</span>
+<span class="font-label-sm text-label-sm text-text-muted">Exp: #AY-99238</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-on-surface block">AYSA-40019</span>
+<span class="font-label-sm text-label-sm text-text-muted">Caudalímetro DN25</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Gastronomía Belgrano SRL</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Calle Corrientes 1482, Pcia. BsAs</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-amber-100 text-amber-900">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                En revisión
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('AySA', '11-92384-01', 'AYSA-40019')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('11-92384-01')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-warning transition-colors" onclick="toggleServiceStatus(this, 'AySA')" title="Reactivar / Actualizar">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('AySA', '11-92384-01')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 4: Expensas -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Expensas" data-property="Torre Bella Vista (402)" data-status="Activo">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">apartment</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Torre Bella Vista</span>
+<span class="font-body-sm text-body-sm text-text-muted">Unidad 402 - Piso 4</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-700 font-bold">
+<span class="material-symbols-outlined text-[20px]">domain_verification</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">Adm. Fiduciaria Delta</span>
+<span class="font-label-sm text-label-sm text-text-muted">Expensas Ordinarias</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">EXP-TBV-402</span>
+<span class="font-label-sm text-label-sm text-text-muted">Código Pago: #990142</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-text-muted block">No Aplica</span>
+<span class="font-label-sm text-label-sm text-text-muted">Prorrateo 3.25%</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Lic. Martín Gómez</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Av. del Libertador 4402, 4to B</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                Activo
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('Adm. Fiduciaria Delta', 'EXP-TBV-402', 'N/A')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('EXP-TBV-402')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-warning transition-colors" onclick="toggleServiceStatus(this, 'Adm. Fiduciaria Delta')" title="Pausar Suministro">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('Adm. Fiduciaria Delta', 'EXP-TBV-402')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 5: Telecom / Fibertel -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Telecomunicaciones" data-property="Residencial Del Valle" data-status="Pausado">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">home</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Residencial Del Valle</span>
+<span class="font-body-sm text-body-sm text-text-muted">Casa 7 - Manzana C</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-700 font-bold">
+<span class="material-symbols-outlined text-[20px]">router</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">Telecom / Personal</span>
+<span class="font-label-sm text-label-sm text-text-muted">Fibra Óptica 500Mb</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">993-201-948</span>
+<span class="font-label-sm text-label-sm text-text-muted">Cód. Débito: #44021</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-on-surface block">MAC-48:2C:19</span>
+<span class="font-label-sm text-label-sm text-text-muted">Módem Wi-Fi 6</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Clara Valenzuela</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Calle Los Álamos 840, Pilar</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-gray-100 text-gray-700">
+<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                Pausado
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('Telecom / Personal', '993-201-948', 'MAC-48:2C:19')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('993-201-948')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-success transition-colors" onclick="toggleServiceStatus(this, 'Telecom / Personal')" title="Reactivar Servicio">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('Telecom / Personal', '993-201-948')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 6: Tasas Municipales ABL -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Tasas Municipales" data-property="Edificio Libertador" data-status="Activo">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">location_city</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-primary">Edificio Libertador</span>
+<span class="font-body-sm text-body-sm text-text-muted">Piso 11 - Dpto B</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-800 font-bold">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg font-semibold block text-on-surface">AGIP / ABL</span>
+<span class="font-label-sm text-label-sm text-text-muted">Tasas Inmobiliarias</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data font-semibold text-primary block">IS-2049182</span>
+<span class="font-label-sm text-label-sm text-text-muted">Partida Matriz: 44091</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-numeric-data text-numeric-data text-text-muted block">No Aplica</span>
+<span class="font-label-sm text-label-sm text-text-muted">Valuación Fiscal 2024</span>
+</td>
+<td class="py-4 px-space-md max-w-xs">
+<span class="font-label-md text-label-md font-semibold text-primary block">Inversiones Del Prado S.A.</span>
+<span class="font-body-sm text-body-sm text-text-muted truncate block">Av. del Libertador 2200, CABA</span>
+</td>
+<td class="py-4 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                Activo
+              </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-primary transition-colors" onclick="openEditModal('AGIP / ABL', 'IS-2049182', 'N/A')" title="Modificar datos">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-secondary transition-colors" onclick="viewHistory('IS-2049182')" title="Ver Historial de Facturas">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-warning transition-colors" onclick="toggleServiceStatus(this, 'AGIP / ABL')" title="Pausar Suministro">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-text-muted hover:text-status-danger transition-colors" onclick="confirmDelete('AGIP / ABL', 'IS-2049182')" title="Baja lógica">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination Container -->
+<div class="px-space-md py-space-sm bg-surface-white flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="text-text-muted font-body-sm text-body-sm">
+        Mostrando <span class="font-semibold text-primary">1 - 6</span> de <span class="font-semibold text-primary">38</span> suministros registrados
+      </div>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface-container text-text-muted hover:bg-surface-variant transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-secondary text-on-secondary font-label-md text-label-md font-semibold">1</button>
+<button class="w-8 h-8 rounded bg-surface-white hover:bg-surface-container text-on-surface font-label-md text-label-md">2</button>
+<button class="w-8 h-8 rounded bg-surface-white hover:bg-surface-container text-on-surface font-label-md text-label-md">3</button>
+<button class="w-8 h-8 rounded bg-surface-white hover:bg-surface-container text-on-surface font-label-md text-label-md">4</button>
+<button class="px-2 py-1 rounded bg-surface-container text-text-muted hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Operational Notes / Technical Footnote Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">info</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-primary">Sincronización de Débitos y Facturación</h3>
+<p class="font-body-sm text-body-sm text-text-muted mt-1 leading-relaxed">
+          Los servicios marcados como <span class="font-semibold text-primary">Activo</span> ejecutan comprobaciones periódicas cada 24 horas mediante las APIs de las empresas prestatarias. Los servicios en estado <span class="font-semibold text-status-warning">En revisión</span> no computan intereses punitorios hasta tanto se certifique el cambio de titularidad.
+        </p>
+</div>
+</div>
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-primary">Auditoría y Trazabilidad (US-06)</h3>
+<p class="font-body-sm text-body-sm text-text-muted mt-1 leading-relaxed">
+          Toda baja de servicio o modificación de N° de Cuenta queda asentada con sello de tiempo del usuario gestor. La baja lógica preserva el historial tributario y contable para reportes fiscales anuales.
+        </p>
+</div>
+</div>
+</div>
+<!-- MODAL / DRAWER: 'Asociar Servicio a Inmueble' (US-06 Requisitos) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-primary-container/40 backdrop-blur-sm hidden transition-opacity" id="serviceModal">
+<div class="bg-surface-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden mx-4 max-h-[921px] flex flex-col">
+<!-- Modal Header -->
+<div class="px-space-lg py-space-md bg-primary text-on-primary flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[24px] text-secondary-fixed">add_link</span>
+<div>
+<h3 class="font-title-md text-title-md font-bold tracking-tight" id="modalTitle">Asociar Servicio a Inmueble</h3>
+<span class="font-body-sm text-body-sm text-on-primary-container">Vincule un suministro activo o nuevo contrato a una propiedad</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10 text-on-primary transition-colors" onclick="closeModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Form Body -->
+<form class="p-space-lg overflow-y-auto space-y-space-md flex-1" id="serviceForm" onsubmit="handleFormSubmit(event)">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Campo 1: Selector de Inmueble (Obligatorio) -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              Inmueble Vinculado <span class="text-status-danger">*</span>
+</label>
+<select class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors cursor-pointer" id="modalInmueble" required="">
+<option value="">Seleccione un inmueble...</option>
+<option value="Torre Bella Vista (402)">Torre Bella Vista - Unidad 402</option>
+<option value="Complejo Las Acacias">Complejo Las Acacias - Local 12</option>
+<option value="Residencial Del Valle">Residencial Del Valle - Casa 7</option>
+<option value="Edificio Libertador">Edificio Libertador - Piso 11 B</option>
+</select>
+<span class="text-status-danger font-label-sm text-label-sm hidden" id="errInmueble">Debe seleccionar un inmueble</span>
+</div>
+<!-- Campo 2: Tipo de Servicio & Proveedor (Obligatorio) -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              Tipo de Servicio / Proveedor <span class="text-status-danger">*</span>
+</label>
+<select class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors cursor-pointer" id="modalCatalogo" required="">
+<option value="">Seleccione del catálogo...</option>
+<option value="Edenor S.A. - Electricidad">Edenor S.A. (Electricidad)</option>
+<option value="Edesur S.A. - Electricidad">Edesur S.A. (Electricidad)</option>
+<option value="Metrogas - Gas Natural">Metrogas (Gas Natural)</option>
+<option value="AySA - Saneamiento">AySA (Agua y Cloacas)</option>
+<option value="Expensas Ordinarias">Consorcio / Expensas Ordinarias</option>
+<option value="Telecom / Personal">Telecom / Personal (Fibra Óptica)</option>
+<option value="AGIP / Tasas Municipales">AGIP / ABL (Tasas Inmobiliarias)</option>
+</select>
+<span class="text-status-danger font-label-sm text-label-sm hidden" id="errCatalogo">Seleccione un proveedor del catálogo</span>
+</div>
+<!-- Campo 3: N° de Cuenta / Contrato (Obligatorio) -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              N° de Cuenta / Contrato / ID Cliente <span class="text-status-danger">*</span>
+</label>
+<input class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors" id="modalCuenta" placeholder="Ej: 2049182390" required="" type="text">
+<span class="text-status-danger font-label-sm text-label-sm hidden" id="errCuenta">Ingrese el número de cuenta o contrato</span>
+</div>
+<!-- Campo 4: N° de Medidor / CPE / Código de Pago -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              N° de Medidor / CPE / Código Pago
+            </label>
+<input class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors" id="modalMedidor" placeholder="Ej: MED-882394 (si corresponde)" type="text">
+<span class="font-label-sm text-label-sm text-text-muted">Opcional para servicios sin medidor (Expensas, ABL)</span>
+</div>
+<!-- Campo 5: Titular del Servicio (Obligatorio) -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              Titular del Servicio <span class="text-status-danger">*</span>
+</label>
+<input class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors" id="modalTitular" placeholder="Nombre o Razón Social registrada" required="" type="text">
+<span class="text-status-danger font-label-sm text-label-sm hidden" id="errTitular">Debe ingresar el titular registrado</span>
+</div>
+<!-- Campo 6: Estado Inicial -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+              Estado Inicial
+            </label>
+<select class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none cursor-pointer" id="modalEstado">
+<option value="Activo">Activo (Habilitado para cobro/pago)</option>
+<option value="En revisión">En revisión (Trámite pendiente)</option>
+<option value="Pausado">Pausado (Temporalmente inactivo)</option>
+</select>
+</div>
+</div>
+<!-- Campo 7: Domicilio de Facturación (Obligatorio) -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-primary font-semibold">
+            Domicilio de Facturación <span class="text-status-danger">*</span>
+</label>
+<input class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-white transition-colors" id="modalDomicilio" placeholder="Calle, Número, Piso/Depto, Código Postal y Localidad" required="" type="text">
+<span class="text-status-danger font-label-sm text-label-sm hidden" id="errDomicilio">Debe ingresar el domicilio de facturación postal</span>
+</div>
+<!-- Opciones adicionales / Débito Automático -->
+<div class="pt-2 flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-space-xs">
+<input class="w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer" id="modalDebito" type="checkbox">
+<div>
+<label class="font-label-md text-label-md text-primary font-semibold cursor-pointer block" for="modalDebito">Habilitar Alerta de Vencimiento Automática</label>
+<span class="font-body-sm text-body-sm text-text-muted">Notificar 5 días antes por email y en panel de notificaciones</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[22px]">alarm</span>
+</div>
+<!-- Modal Actions Footer -->
+<div class="pt-space-md flex items-center justify-end gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface font-label-lg text-label-lg transition-colors" onclick="closeModal()" type="button">
+            Cancelar
+          </button>
+<button class="px-space-md py-2 rounded-lg bg-secondary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm" type="submit">
+            Guardar y Asociar Suministro
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-primary text-on-primary px-space-md py-3 rounded-xl shadow-xl flex items-center gap-space-sm" id="toast">
+<span class="material-symbols-outlined text-[20px] text-status-success" id="toastIcon">check_circle</span>
+<span class="font-body-sm text-body-sm font-medium" id="toastMsg">Operación realizada con éxito</span>
+</div>
+</div>
+<!-- Client-side Interactive Logic -->
+<script>
+  function openModal() {
+    document.getElementById('modalTitle').textContent = 'Asociar Servicio a Inmueble';
+    document.getElementById('serviceForm').reset();
+    document.getElementById('serviceModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('serviceModal').classList.add('hidden');
+  }
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const toastIcon = document.getElementById('toastIcon');
+
+    toastMsg.textContent = message;
+    if (isError) {
+      toastIcon.textContent = 'error';
+      toastIcon.className = 'material-symbols-outlined text-[20px] text-status-danger';
+    } else {
+      toastIcon.textContent = 'check_circle';
+      toastIcon.className = 'material-symbols-outlined text-[20px] text-status-success';
+    }
+
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-24', 'opacity-0');
+    }, 3500);
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const inmueble = document.getElementById('modalInmueble').value;
+    const catalogo = document.getElementById('modalCatalogo').value;
+    const cuenta = document.getElementById('modalCuenta').value;
+    const titular = document.getElementById('modalTitular').value;
+    const domicilio = document.getElementById('modalDomicilio').value;
+
+    if (!inmueble || !catalogo || !cuenta || !titular || !domicilio) {
+      showToast('Por favor complete todos los campos obligatorios (*)', true);
+      return;
+    }
+
+    closeModal();
+    showToast('Suministro asociado correctamente a ' + inmueble);
+  }
+
+  function openEditModal(service, account, meter) {
+    document.getElementById('modalTitle').textContent = 'Modificar Suministro: ' + service;
+    document.getElementById('modalCuenta').value = account;
+    document.getElementById('modalMedidor').value = meter === 'N/A' ? '' : meter;
+    document.getElementById('serviceModal').classList.remove('hidden');
+  }
+
+  function toggleServiceStatus(btn, serviceName) {
+    const row = btn.closest('tr');
+    const statusCell = row.querySelector('td:nth-child(6) span');
+    
+    if (statusCell.textContent.includes('Activo')) {
+      statusCell.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-gray-100 text-gray-700';
+      statusCell.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Pausado';
+      row.setAttribute('data-status', 'Pausado');
+      btn.title = 'Reactivar Suministro';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">play_circle</span>';
+      btn.classList.add('text-status-success');
+      showToast('Suministro pausado: ' + serviceName);
+    } else {
+      statusCell.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-semibold bg-emerald-100 text-emerald-800';
+      statusCell.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Activo';
+      row.setAttribute('data-status', 'Activo');
+      btn.title = 'Pausar Suministro';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">pause_circle</span>';
+      btn.classList.remove('text-status-success');
+      showToast('Suministro reactivado: ' + serviceName);
+    }
+  }
+
+  function confirmDelete(service, account) {
+    if (confirm(`¿Confirma la baja lógica del servicio ${service} (Cuenta: ${account})?\n\nEsta acción conservará los comprobantes históricos pero desvinculará futuros cobros.`)) {
+      showToast(`Baja lógica procesada para ${service}`);
+    }
+  }
+
+  function viewHistory(account) {
+    showToast(`Cargando historial de comprobantes y facturas para la cuenta #${account}...`);
+  }
+
+  function filterServices() {
+    const propVal = document.getElementById('filterProperty').value.toLowerCase();
+    const catVal = document.getElementById('filterCategory').value.toLowerCase();
+    const statVal = document.getElementById('filterStatus').value.toLowerCase();
+    const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    const rows = document.querySelectorAll('#servicesTable tbody tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const propAttr = (row.getAttribute('data-property') || '').toLowerCase();
+      const catAttr = (row.getAttribute('data-category') || '').toLowerCase();
+      const statAttr = (row.getAttribute('data-status') || '').toLowerCase();
+      const rowText = row.textContent.toLowerCase();
+
+      const matchProp = (propVal === 'all') || propAttr.includes(propVal);
+      const matchCat = (catVal === 'all') || catAttr.includes(catVal);
+      const matchStat = (statVal === 'all') || statAttr.includes(statVal);
+      const matchSearch = (!searchVal) || rowText.includes(searchVal);
+
+      if (matchProp && matchCat && matchStat && matchSearch) {
+        row.style.display = '';
+        visibleCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    document.getElementById('serviceCount').textContent = visibleCount + ' Registros';
+  }
+
+  function resetFilters() {
+    document.getElementById('filterProperty').value = 'all';
+    document.getElementById('filterCategory').value = 'all';
+    document.getElementById('filterStatus').value = 'all';
+    document.getElementById('searchInput').value = '';
+    filterServices();
+    showToast('Filtros restablecidos');
+  }
+
+  function toggleExportMenu() {
+    showToast('Generando reporte padrón de suministros en formato CSV / PDF...');
+  }
+</script><script id="sidebar-toggle-script">
+  function toggleSidebar() {
+    const sidebar = document.getElementById('app-sidebar');
+    const container = document.getElementById('app-content-container');
+    const header = document.getElementById('app-top-header');
+    const toggleIcon = document.getElementById('sidebar-toggle-icon');
+    const toggleBtn = document.getElementById('sidebar-toggle-btn');
+    if (!sidebar || !container || !header) return;
+
+    const isCollapsed = sidebar.classList.contains('w-20');
+
+    if (isCollapsed) {
+      sidebar.classList.remove('w-20');
+      sidebar.classList.add('w-64');
+      container.classList.remove('pl-20');
+      container.classList.add('pl-64');
+      header.classList.remove('left-20');
+      header.classList.add('left-64');
+      if (toggleIcon) {
+        toggleIcon.textContent = 'menu_open';
+        toggleIcon.classList.remove('rotate-180');
+      }
+      if (toggleBtn) toggleBtn.setAttribute('title', 'Contraer menú lateral');
+      document.querySelectorAll('#app-sidebar nav a span:last-child, #app-sidebar .font-title-md, #app-sidebar .font-label-sm.uppercase, #app-sidebar .px-space-xs').forEach(el => {
+        el.classList.remove('hidden');
+      });
+    } else {
+      sidebar.classList.remove('w-64');
+      sidebar.classList.add('w-20');
+      container.classList.remove('pl-64');
+      container.classList.add('pl-20');
+      header.classList.remove('left-64');
+      header.classList.add('left-20');
+      if (toggleIcon) {
+        toggleIcon.textContent = 'menu';
+        toggleIcon.classList.add('rotate-180');
+      }
+      if (toggleBtn) toggleBtn.setAttribute('title', 'Expandir menú lateral');
+      document.querySelectorAll('#app-sidebar nav a span:last-child, #app-sidebar .font-title-md, #app-sidebar .font-label-sm.uppercase, #app-sidebar .px-space-xs').forEach(el => {
+        el.classList.add('hidden');
+      });
+    }
+  }
+</script></main></div>
+
+</body></html>

@@ -1,0 +1,404 @@
+.services-associations-page .workspace {
+  background: #f1f5f9;
+}
+
+.services-associations-page .page {
+  width: min(1500px, 100%);
+  padding: 28px 30px 48px;
+  color: #334e68;
+}
+
+.services-associations-page .page-head {
+  align-items: flex-end;
+  margin-bottom: 28px;
+}
+
+.services-associations-page .eyebrow {
+  color: #245b86;
+  font-size: 11px;
+}
+
+.services-associations-page h1 {
+  color: #102a43;
+  font-size: clamp(26px, 2.5vw, 36px);
+}
+
+.services-associations-page .subtitle {
+  color: #627d98;
+  font-size: 14px;
+}
+
+.services-associations-page .page-head .service-actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.services-associations-page .page-head .button.secondary {
+  min-height: 40px;
+  border-color: #d7e1ea;
+  background: #fff;
+  color: #102a43;
+  font-size: 13px;
+}
+
+.services-associations-page .page-head .button.secondary:hover {
+  background: #eaf1f7;
+}
+
+.services-associations-page .summary {
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.services-associations-page .stat {
+  position: relative;
+  min-height: 150px;
+  align-items: flex-start;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(16 42 67 / 5%);
+}
+
+.services-associations-page .stat-label,
+.services-associations-page .stat-note {
+  color: #627d98;
+  font-size: 11px;
+}
+
+.services-associations-page .stat-label {
+  padding-right: 42px;
+}
+
+.services-associations-page .stat > div {
+  min-width: 0;
+  width: 100%;
+}
+
+.services-associations-page .stat-value {
+  margin-top: 12px;
+  color: #102a43;
+  font-size: 36px;
+}
+
+.services-associations-page .stat-note {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.services-associations-page .stat-icon {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: #e7f0f7;
+  color: #245b86;
+}
+
+.services-associations-page .filters {
+  grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 17px 20px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(16 42 67 / 5%);
+}
+
+.services-associations-page .field label {
+  color: #526b7e;
+  font-size: 11px;
+}
+
+.services-associations-page .field input,
+.services-associations-page .field select {
+  min-height: 42px;
+  border-color: #dce5ed;
+  background: #f1f5f9;
+  color: #263d4d;
+  font-size: 13px;
+}
+
+.services-associations-page .field input::placeholder {
+  color: #627d98;
+}
+
+.services-associations-page .field input:focus,
+.services-associations-page .field select:focus {
+  border-color: #75a9cc;
+  box-shadow: 0 0 0 3px rgb(45 98 142 / 15%);
+}
+
+.services-associations-page .service-list {
+  display: grid;
+  gap: 16px;
+}
+
+.services-associations-page .list-heading,
+.services-associations-page .list-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.services-associations-page .list-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  background: #fff;
+  color: #627d98;
+  font-size: 11px;
+}
+
+.services-associations-page .list-heading h2 {
+  margin: 0;
+  color: #102a43;
+  font: 700 20px Manrope, sans-serif;
+}
+
+.services-associations-page .list-heading-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #75a9cc;
+}
+
+.services-associations-page .list-count {
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #eaf1f7;
+  color: #526b7e;
+  font-size: 11px;
+}
+
+.services-associations-page .service-card {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 5px rgb(16 42 67 / 5%);
+}
+
+.services-associations-page .service-head {
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.services-associations-page .service-icon,
+.services-associations-page .property-icon {
+  background: #e7f0f7;
+  color: #245b86;
+}
+
+.services-associations-page .service-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.services-associations-page .property-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.services-associations-page .service-name,
+.services-associations-page .property-name {
+  color: #102a43;
+}
+
+.services-associations-page .service-name {
+  font-size: 15px;
+}
+
+.services-associations-page .service-category {
+  background: #eaf1f7;
+  color: #526b7e;
+}
+
+.services-associations-page .service-meta,
+.services-associations-page .property-address,
+.services-associations-page .property-id,
+.services-associations-page .cell-secondary {
+  color: #627d98;
+  line-height: 1.45;
+}
+
+.services-associations-page .service-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.services-associations-page .association-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-color: #d7e1ea;
+  background: #fff;
+  color: #102a43;
+}
+
+.services-associations-page .association-toggle:hover {
+  background: #eaf1f7;
+}
+
+.services-associations-page .association-count {
+  background: #eaf1f7;
+  color: #526b7e;
+}
+
+.services-associations-page .association-section {
+  border-top: 1px solid #e2e8f0;
+  padding: 0;
+}
+
+.services-associations-page .association-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.services-associations-page .association-table-wrap {
+  overflow-x: auto;
+}
+
+.services-associations-page .association-table-wrap:focus-visible,
+.services-associations-page .page :focus-visible {
+  outline: 3px solid #245b86;
+  outline-offset: 2px;
+}
+
+.services-associations-page .association-table {
+  width: 100%;
+  min-width: 930px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.services-associations-page .association-table th {
+  padding: 13px 12px;
+  background: #f1f5f9;
+  color: #526b7e;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.services-associations-page .association-table td {
+  max-width: 240px;
+  border-top: 1px solid #e2e8f0;
+  padding: 15px 12px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.services-associations-page .association-table th:first-child,
+.services-associations-page .association-table td:first-child {
+  padding-left: 20px;
+}
+
+.services-associations-page .property-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.services-associations-page .property-name,
+.services-associations-page .cell-primary {
+  display: block;
+  color: #102a43;
+  font-size: 12px;
+}
+
+.services-associations-page .property-address,
+.services-associations-page .property-id,
+.services-associations-page .cell-secondary {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.services-associations-page .property-tags {
+  min-width: 110px;
+  margin: 0;
+}
+
+.services-associations-page .tag {
+  line-height: 1.35;
+}
+
+.services-associations-page .association-actions {
+  flex-direction: row;
+}
+
+.services-associations-page .no-associations,
+.services-associations-page .empty {
+  background: #fff;
+  color: #526b7e;
+}
+
+.services-associations-page .empty {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+  .services-associations-page .association-table {
+    min-width: 0;
+  }
+
+  .services-associations-page .association-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .services-associations-page .association-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    border-top: 1px solid #e2e8f0;
+    padding: 18px 20px;
+  }
+
+  .services-associations-page .association-table td,
+  .services-associations-page .association-table td:first-child {
+    display: block;
+    max-width: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .services-associations-page .association-table td::before {
+    display: block;
+    margin-bottom: 5px;
+    color: #526b7e;
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .services-associations-page .association-table td:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .services-associations-page .page { padding: 20px 14px 32px; }
+  .services-associations-page .page-head { align-items: flex-start; }
+  .services-associations-page .summary { grid-template-columns: 1fr; gap: 10px; }
+  .services-associations-page .stat { min-height: 110px; }
+  .services-associations-page .filters { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .services-associations-page .service-head { align-items: flex-start; }
+  .services-associations-page .service-actions { justify-content: flex-start; }
+}

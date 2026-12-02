@@ -39,9 +39,10 @@ $editandoAsociacion = $editAssociationId !== null;
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/servicios-asociados.css') ?>?v=6">
 
 </head>
-<body>
+<body class="services-associations-page">
   <?= view('partials/sidebar', ['activeNav' => 'servicios', 'isAdministrator' => false]) ?>
 
   <div class="workspace">
@@ -62,9 +63,9 @@ $editandoAsociacion = $editAssociationId !== null;
     <main class="page">
       <section class="page-head">
         <div>
-          <p class="eyebrow">Patrimonio inmobiliario / Servicios</p>
-          <h1>Servicios asociados</h1>
-          <p class="subtitle">Consulte los servicios asociados a sus inmuebles.</p>
+          <p class="eyebrow">Gestión patrimonial / Suministros y contratos</p>
+          <h1>Servicios asociados a inmuebles</h1>
+          <p class="subtitle">Contratos, medidores y servicios vinculados a tus inmuebles.</p>
         </div>
         <div class="service-actions">
           <a class="button secondary" href="<?= site_url('inmuebles') ?>"><span class="icon">apartment</span>Ver inmuebles</a>
@@ -83,7 +84,7 @@ $editandoAsociacion = $editAssociationId !== null;
           <span class="stat-icon icon">power</span>
         </article>
         <article class="stat">
-          <div><span class="stat-label">Asociaciones</span><strong class="stat-value"><?= esc($resumen['asociaciones']) ?></strong><span class="stat-note">Vinculos entre servicios e inmuebles</span></div>
+          <div><span class="stat-label">Asociaciones</span><strong class="stat-value"><?= esc($resumen['asociaciones']) ?></strong><span class="stat-note">Vínculos entre servicios e inmuebles</span></div>
           <span class="stat-icon icon">link</span>
         </article>
         <article class="stat">
@@ -99,9 +100,9 @@ $editandoAsociacion = $editAssociationId !== null;
           <input id="search-service" type="search" placeholder="Nombre, proveedor, inmueble o localidad..." autocomplete="off">
         </div>
         <div class="field">
-          <label for="filter-category">Categoria</label>
+          <label for="filter-category">Categoría</label>
           <select id="filter-category">
-            <option value="">Todas las categorias</option>
+            <option value="">Todas las categorías</option>
             <?php foreach ($categorias as $categoria): ?>
               <option value="<?= esc(mb_strtolower($categoria), 'attr') ?>"><?= esc($categoria) ?></option>
             <?php endforeach ?>
@@ -110,6 +111,10 @@ $editandoAsociacion = $editAssociationId !== null;
       </section>
 
       <section class="service-list" id="service-list" aria-label="Servicios registrados">
+        <div class="list-heading">
+          <div><span class="list-heading-dot" aria-hidden="true"></span><h2>Suministros vinculados</h2><span class="list-count"><?= esc($resumen['asociaciones']) ?> <?= $resumen['asociaciones'] === 1 ? 'vínculo' : 'vínculos' ?></span></div>
+          <span>Servicios asociados a tus inmuebles</span>
+        </div>
         <?php foreach ($servicios as $servicio): ?>
           <?php
             $terminos = [
@@ -149,10 +154,10 @@ $editandoAsociacion = $editAssociationId !== null;
                     class="association-toggle"
                     type="button"
                     data-toggle-associations
-                    aria-expanded="false"
+                    aria-expanded="true"
                     aria-controls="service-associations-<?= esc($servicio['id'], 'attr') ?>"
-                    aria-label="Ver inmuebles asociados a <?= esc($servicio['nombre'], 'attr') ?>"
-                  ><span class="icon" aria-hidden="true">expand_more</span>Ver inmuebles</button>
+                    aria-label="Ocultar inmuebles asociados a <?= esc($servicio['nombre'], 'attr') ?>"
+                  ><span class="icon" aria-hidden="true">expand_less</span>Ocultar inmuebles</button>
                 <?php endif ?>
                 <button
                   class="crud-button crud-button--create"
@@ -168,12 +173,23 @@ $editandoAsociacion = $editAssociationId !== null;
               </div>
             </header>
 
-            <div class="association-section" id="service-associations-<?= esc($servicio['id'], 'attr') ?>"<?= $servicio['inmuebles'] !== [] ? ' hidden' : '' ?>>
+            <div class="association-section" id="service-associations-<?= esc($servicio['id'], 'attr') ?>">
               <h3 class="association-heading">Inmuebles asociados</h3>
               <?php if ($servicio['inmuebles'] === []): ?>
                 <p class="no-associations">Este servicio todavia no esta asociado a ningun inmueble.</p>
               <?php else: ?>
-                <div class="association-list">
+                <div class="association-table-wrap" tabindex="0" role="region" aria-label="Vínculos de <?= esc($servicio['nombre'], 'attr') ?>">
+                <table class="association-table">
+                  <thead><tr>
+                    <th scope="col">Inmueble vinculado</th>
+                    <th scope="col">Servicio y proveedor</th>
+                    <th scope="col">N.º cuenta / contrato</th>
+                    <th scope="col">N.º medidor</th>
+                    <th scope="col">Titular y domicilio</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                  </tr></thead>
+                  <tbody>
                   <?php foreach ($servicio['inmuebles'] as $inmueble): ?>
                     <?php
                       $direccion = trim(
@@ -187,13 +203,21 @@ $editandoAsociacion = $editAssociationId !== null;
                           default => 'storefront',
                       };
                     ?>
-                    <article class="property-card">
+                    <tr>
+                      <td data-label="Inmueble vinculado"><div class="property-cell">
                       <span class="property-icon icon"><?= esc($iconoTipo) ?></span>
                       <div class="property-info">
                         <span class="property-name"><?= esc($inmueble['alias_nombre']) ?></span>
                         <span class="property-address"><?= esc($direccion) ?></span>
-                        <div class="property-tags">
-                          <span class="tag">ID: INM-<?= esc(str_pad((string) $inmueble['id'], 4, '0', STR_PAD_LEFT)) ?></span>
+                        <span class="property-id">ID: INM-<?= esc(str_pad((string) $inmueble['id'], 4, '0', STR_PAD_LEFT)) ?></span>
+                      </div></div></td>
+                      <td data-label="Servicio y proveedor"><strong class="cell-primary"><?= esc($servicio['nombre']) ?></strong><span class="cell-secondary"><?= esc($servicio['proveedor']) ?></span></td>
+                      <td data-label="N.º cuenta / contrato"><span class="cell-primary"><?= esc($inmueble['nro_cuenta_contrato'] ?: 'No informado') ?></span>
+                        <?php if ($inmueble['cod_pago_electronico']): ?><span class="cell-secondary">Pago: <?= esc($inmueble['cod_pago_electronico']) ?></span><?php endif ?>
+                      </td>
+                      <td data-label="N.º medidor"><span class="cell-primary"><?= esc($inmueble['nro_medidor'] ?: 'No informado') ?></span></td>
+                      <td data-label="Titular y domicilio"><strong class="cell-primary"><?= esc($inmueble['titular_inmueble']) ?></strong><span class="cell-secondary"><?= esc($inmueble['domicilio_facturacion'] ?: 'Domicilio de facturación no informado') ?></span></td>
+                      <td data-label="Estado"><div class="property-tags">
                           <?php
                             $estadoClase = match ($inmueble['estado_servicio']) {
                                 'Activo' => ' active',
@@ -204,9 +228,8 @@ $editandoAsociacion = $editAssociationId !== null;
                           ?>
                           <span class="tag state-color<?= esc($estadoClase, 'attr') ?>" data-state-domain="vinculo" data-state="<?= esc(mb_strtolower(trim((string) ($inmueble['estado_servicio'] ?? ''))), 'attr') ?>">Vínculo: <?= esc($inmueble['estado_servicio'] ?? 'Desconocido') ?></span>
                           <span class="tag state-color" data-state-domain="inmueble" data-state="<?= esc($inmueble['estado_actividad'] === 'Inactivo' ? 'dado de baja' : mb_strtolower(trim((string) ($inmueble['estado_inmueble'] ?? ''))), 'attr') ?>">Inmueble: <?= esc($inmueble['estado_inmueble'] ?? 'Desconocido') ?><?= $inmueble['estado_actividad'] === 'Inactivo' ? ' (Dado de baja)' : '' ?></span>
-                          <?php if ($inmueble['nro_medidor']): ?><span class="tag">Medidor: <?= esc($inmueble['nro_medidor']) ?></span><?php endif ?>
-                        </div>
-                      </div>
+                        </div></td>
+                      <td data-label="Acciones">
                       <div class="association-actions">
                         <?php if (mb_strtolower(trim($inmueble['estado_servicio'])) !== 'inactivo'): ?>
                           <button
@@ -233,8 +256,11 @@ $editandoAsociacion = $editAssociationId !== null;
                           </form>
                         <?php endif ?>
                       </div>
-                    </article>
+                      </td>
+                    </tr>
                   <?php endforeach ?>
+                  </tbody>
+                </table>
                 </div>
               <?php endif ?>
             </div>
@@ -351,6 +377,6 @@ $editandoAsociacion = $editAssociationId !== null;
   </div>
 
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/servicios.js') ?>?v=3"></script>
+  <script src="<?= base_url('js/servicios.js') ?>?v=4"></script>
 </body>
 </html>

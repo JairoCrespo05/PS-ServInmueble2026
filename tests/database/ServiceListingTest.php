@@ -26,7 +26,11 @@ final class ServiceListingTest extends CIUnitTestCase
         $this->db->table('inmueble_servicios')->insert([
             'inmueble_id'      => $propertyId,
             'servicio_id'      => $associatedServiceId,
-            'titular_inmueble' => 'Titular de prueba',
+            'titular_inmueble' => 'Titular <de prueba>',
+            'nro_cuenta_contrato' => 'CTA-123',
+            'nro_medidor' => 'MED-456',
+            'cod_pago_electronico' => 'PAGO-789',
+            'domicilio_facturacion' => 'Domicilio de facturación',
             'estado'           => 'Activo',
             'estado_vinculacion' => 'Activo',
         ]);
@@ -48,6 +52,14 @@ final class ServiceListingTest extends CIUnitTestCase
         $this->assertSame(1, $xpath->query('//button[@data-associate-service and @disabled]')->length);
         $this->assertSame(1, $xpath->query('//button[@data-edit-association and contains(@class, "crud-button--edit") and @aria-label]')->length);
         $this->assertSame(1, $xpath->query('//form[@data-deactivate-association]//button[contains(@class, "crud-button--delete") and @aria-label]')->length);
+        $table = $xpath->query('//table[contains(@class, "association-table")]');
+        $this->assertSame(1, $table->length);
+        $this->assertStringContainsString('CTA-123', $table->item(0)->textContent);
+        $this->assertStringContainsString('MED-456', $table->item(0)->textContent);
+        $this->assertStringContainsString('PAGO-789', $table->item(0)->textContent);
+        $this->assertStringContainsString('Titular <de prueba>', $table->item(0)->textContent);
+        $this->assertStringContainsString('Domicilio de facturación', $table->item(0)->textContent);
+        $this->assertSame(0, $xpath->query('//table//de')->length);
         $this->assertSame(
             1,
             $xpath->query('//select[@id="associate-service"]/option[@value="' . $unusedServiceId . '"]')->length
