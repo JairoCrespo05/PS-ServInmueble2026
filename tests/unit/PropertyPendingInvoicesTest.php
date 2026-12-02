@@ -80,6 +80,8 @@ final class PropertyPendingInvoicesTest extends CIUnitTestCase
         $this->assertSame(1, $xpath->query('.//button[@data-view-property and contains(@class, "crud-button--detail") and @aria-label]', $card)->length);
         $this->assertSame(1, $xpath->query('.//button[@data-edit-property and contains(@class, "crud-button--edit") and @aria-label]', $card)->length);
         $this->assertSame(1, $xpath->query('.//form[@data-deactivate-form]//button[contains(@class, "crud-button--delete") and @aria-label]', $card)->length);
+        $this->assertSame(1, $xpath->query('.//form[@data-deactivate-form and @data-confirm-title="Dar de baja inmueble" and @data-confirm-message and @data-confirm-action]', $card)->length);
+        $this->assertSame(1, $xpath->query('//dialog[@id="confirmation-dialog" and @aria-labelledby and @aria-describedby]')->length);
         $this->assertSame('córdoba', $card->getAttribute('data-city'));
         $this->assertSame('con', $card->getAttribute('data-debt'));
         $this->assertStringContainsString('2 facturas pendientes', $html);

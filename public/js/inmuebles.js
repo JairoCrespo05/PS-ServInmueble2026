@@ -375,13 +375,6 @@ document.querySelectorAll("[data-edit-property]").forEach((button) => {
     openModal();
   });
 });
-document.querySelectorAll("[data-deactivate-form]").forEach((deactivateForm) => {
-  deactivateForm.addEventListener("submit", (event) => {
-    if (!window.confirm("¿Quieres dar de baja este inmueble? Se conservara el registro y quedara como Inactivo.")) {
-      event.preventDefault();
-    }
-  });
-});
 document.querySelector("#close-create").addEventListener("click", closeModal);
 document.querySelector("#cancel-create").addEventListener("click", closeModal);
 modal.addEventListener("click", (event) => { if (event.target === modal) closeModal(); });

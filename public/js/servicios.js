@@ -150,13 +150,6 @@ document.querySelectorAll("[data-edit-association]").forEach((button) => {
     associateModal.classList.add("open");
   });
 });
-document.querySelectorAll("[data-deactivate-association]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
-    if (!window.confirm("¿Queres dar de baja este servicio? La asociacion y su historial de facturas se conservaran.")) {
-      event.preventDefault();
-    }
-  });
-});
 serviceSelect.addEventListener("change", () => {
   serviceIdInput.value = serviceSelect.value;
   updateAvailableProperties();

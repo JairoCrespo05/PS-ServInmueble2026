@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>
@@ -46,6 +47,8 @@
     </footer>
   </div>
 
+  <?= view('partials/confirmation_dialog') ?>
+  <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/home.js') ?>"></script>
   <script src="<?= base_url('js/user-management.js') ?>"></script>
 </body>

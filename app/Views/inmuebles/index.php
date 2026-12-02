@@ -44,6 +44,7 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'inmuebles', 'isAdministrator' => false]) ?>
@@ -215,7 +216,7 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
                         data-ciudad="<?= esc($inmueble['ciudad'], 'attr') ?>"
                       ><?= view('partials/crud_icon', ['entity' => 'home', 'action' => 'edit']) ?><span class="visually-hidden">Modificar inmueble</span></button>
                       <?php if ($inmueble['estado_actividad'] === 'Activo'): ?>
-                        <form method="post" action="<?= site_url('inmuebles/' . $inmueble['id'] . '/baja') ?>" data-deactivate-form>
+                        <form method="post" action="<?= site_url('inmuebles/' . $inmueble['id'] . '/baja') ?>" data-deactivate-form data-confirm-title="Dar de baja inmueble" data-confirm-message="¿Querés dar de baja este inmueble? Se conservará el registro y quedará como inactivo." data-confirm-action="Dar de baja" onsubmit="return confirm(this.dataset.confirmMessage)">
                           <?= csrf_field() ?>
                           <button class="crud-button crud-button--icon crud-button--delete" type="submit" aria-label="Dar de baja <?= esc($inmueble['alias_nombre'], 'attr') ?>" title="Dar de baja"><?= view('partials/crud_icon', ['entity' => 'home', 'action' => 'block']) ?><span class="visually-hidden">Dar de baja</span></button>
                         </form>
@@ -347,7 +348,9 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
     </section>
   </div>
 
+  <?= view('partials/confirmation_dialog') ?>
+  <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/inmuebles.js') ?>?v=12"></script>
+  <script src="<?= base_url('js/inmuebles.js') ?>?v=13"></script>
 </body>
 </html>

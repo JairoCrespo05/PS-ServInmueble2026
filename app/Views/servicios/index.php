@@ -40,6 +40,7 @@ $editandoAsociacion = $editAssociationId !== null;
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/servicios-asociados.css') ?>?v=7">
+  <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
 
 </head>
 <body class="services-associations-page">
@@ -253,7 +254,7 @@ $editandoAsociacion = $editAssociationId !== null;
                           ><?= view('partials/crud_icon', ['entity' => 'link', 'action' => 'edit']) ?></button>
                         <?php endif ?>
                         <?php if (mb_strtolower(trim($inmueble['estado_servicio'])) !== 'inactivo'): ?>
-                          <form method="post" action="<?= site_url('servicios/asociaciones/' . $inmueble['asociacion_id'] . '/baja') ?>" data-deactivate-association>
+                          <form method="post" action="<?= site_url('servicios/asociaciones/' . $inmueble['asociacion_id'] . '/baja') ?>" data-deactivate-association data-confirm-title="Dar de baja vínculo" data-confirm-message="¿Querés dar de baja este vínculo? La asociación y su historial de facturas se conservarán." data-confirm-action="Dar de baja" onsubmit="return confirm(this.dataset.confirmMessage)">
                             <?= csrf_field() ?>
                             <button class="crud-button crud-button--icon crud-button--delete" type="submit" aria-label="Dar de baja vínculo de <?= esc($servicio['nombre'] . ' con ' . $inmueble['alias_nombre'], 'attr') ?>" title="Dar de baja vínculo"><?= view('partials/crud_icon', ['entity' => 'link', 'action' => 'block']) ?></button>
                           </form>
@@ -379,7 +380,9 @@ $editandoAsociacion = $editAssociationId !== null;
     </section>
   </div>
 
+  <?= view('partials/confirmation_dialog') ?>
+  <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/servicios.js') ?>?v=6"></script>
+  <script src="<?= base_url('js/servicios.js') ?>?v=7"></script>
 </body>
 </html>

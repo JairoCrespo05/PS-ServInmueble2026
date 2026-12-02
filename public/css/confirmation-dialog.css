@@ -1,0 +1,81 @@
+dialog.confirmation-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  background: #fff;
+  color: #334e68;
+  box-shadow: 0 20px 60px rgb(16 42 67 / 25%);
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.confirmation-dialog::backdrop {
+  background: rgb(7 29 49 / 55%);
+}
+
+.confirmation-dialog__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b42318;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.confirmation-dialog h2 {
+  margin: 16px 0 8px;
+  color: #102a43;
+  font: 700 20px/1.3 Manrope, "Segoe UI", sans-serif;
+}
+
+.confirmation-dialog p {
+  margin: 0;
+  color: #526b7e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirmation-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.confirmation-dialog__actions button {
+  min-height: 40px;
+  border: 1px solid #d5e0e9;
+  border-radius: 8px;
+  padding: 0 16px;
+  font: 600 13px Inter, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.confirmation-dialog__cancel {
+  background: #fff;
+  color: #102a43;
+}
+
+.confirmation-dialog__cancel:hover { background: #f1f5f9; }
+
+.confirmation-dialog__actions .confirmation-dialog__accept {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.confirmation-dialog__accept:hover { background: #8c1c13; }
+
+.confirmation-dialog__actions button:focus-visible {
+  outline: 3px solid #75a9cc;
+  outline-offset: 3px;
+}

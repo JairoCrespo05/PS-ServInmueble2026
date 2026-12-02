@@ -69,14 +69,6 @@
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
       });
-      document.querySelectorAll("[data-delete-form]").forEach((deleteForm) => {
-        deleteForm.addEventListener("submit", (event) => {
-          if (!window.confirm("¿Eliminar este servicio? No se puede eliminar si ya tiene asociaciones registradas.")) {
-            event.preventDefault();
-          }
-        });
-      });
-
       const search = document.getElementById("service-search");
       const categoryFilter = document.getElementById("category-filter");
       const rows = [...document.querySelectorAll("[data-service-row]")];

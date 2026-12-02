@@ -54,6 +54,8 @@ final class ServiceListingTest extends CIUnitTestCase
         $this->assertSame(1, $xpath->query('//button[@data-associate-service and @disabled]')->length);
         $this->assertSame(1, $xpath->query('//button[@data-edit-association and contains(@class, "crud-button--edit") and @aria-label]')->length);
         $this->assertSame(1, $xpath->query('//form[@data-deactivate-association]//button[contains(@class, "crud-button--delete") and @aria-label]')->length);
+        $this->assertSame(1, $xpath->query('//form[@data-deactivate-association and @data-confirm-title="Dar de baja vínculo" and @data-confirm-message and @data-confirm-action]')->length);
+        $this->assertSame(1, $xpath->query('//dialog[@id="confirmation-dialog" and @aria-labelledby and @aria-describedby]')->length);
         $table = $xpath->query('//table[contains(@class, "association-table")]');
         $this->assertSame(1, $table->length);
         $this->assertStringContainsString('CTA-123', $table->item(0)->textContent);

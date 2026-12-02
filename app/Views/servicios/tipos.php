@@ -50,6 +50,7 @@ $formatError = static fn (string $field): string => isset($errors[$field])
   <link rel="stylesheet" href="<?= base_url('css/radio-options.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'tipos-servicio', 'isAdministrator' => true]) ?>
@@ -164,7 +165,7 @@ $formatError = static fn (string $field): string => isset($errors[$field])
                         <?= view('partials/crud_icon', ['entity' => 'build', 'action' => 'edit']) ?>
                         <span class="visually-hidden">Modificar <?= esc($servicio['nombre']) ?></span>
                       </button>
-                      <form method="post" action="<?= site_url('tipos-servicio/' . $servicio['id'] . '/baja') ?>" data-delete-form>
+                      <form method="post" action="<?= site_url('tipos-servicio/' . $servicio['id'] . '/baja') ?>" data-delete-form data-confirm-title="Eliminar tipo de servicio" data-confirm-message="¿Eliminar este servicio? No se puede eliminar si ya tiene asociaciones registradas." data-confirm-action="Eliminar" onsubmit="return confirm(this.dataset.confirmMessage)">
                         <?= csrf_field() ?>
                         <button class="crud-button crud-button--icon crud-button--delete" type="submit" aria-label="Eliminar <?= esc($servicio['nombre'], 'attr') ?>" title="Eliminar"><?= view('partials/crud_icon', ['entity' => 'build', 'action' => 'block']) ?></button>
                       </form>
@@ -246,7 +247,9 @@ $formatError = static fn (string $field): string => isset($errors[$field])
       </form>
     </section>
   </div>
+  <?= view('partials/confirmation_dialog') ?>
+  <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=1"></script>
+  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=2"></script>
 </body>
 </html>

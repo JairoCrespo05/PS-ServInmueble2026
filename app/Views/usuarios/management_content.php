@@ -206,7 +206,7 @@ foreach ($allUsers as $listedUser) {
                     title="Ver inmuebles"
                   ><span class="crud-symbol" aria-hidden="true">apartment</span></a>
                   <?php if ($listedUser['activo'] && (int) $listedUser['id'] !== $currentAdminId): ?>
-                    <form method="post" action="<?= site_url('usuarios/' . (int) $listedUser['id'] . '/baja') ?>" onsubmit="return confirm('¿Dar de baja esta cuenta? Se conservarán sus inmuebles y su historial.')">
+                    <form method="post" action="<?= site_url('usuarios/' . (int) $listedUser['id'] . '/baja') ?>" data-confirm-title="Dar de baja cuenta" data-confirm-message="¿Dar de baja esta cuenta? Se conservarán sus inmuebles y su historial." data-confirm-action="Dar de baja" onsubmit="return confirm(this.dataset.confirmMessage)">
                       <?= csrf_field() ?>
                       <button
                         type="submit"
@@ -294,7 +294,7 @@ foreach ($allUsers as $listedUser) {
                       title="Aprobar"
                     ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4 4L19 6"></path></svg><span class="user-action-label" aria-hidden="true">Aprobar</span></button>
                   </form>
-                  <form method="post" action="<?= site_url('admin/solicitudes/' . (int) $pendingUser['id'] . '/rechazar') ?>" onsubmit="return confirm('¿Rechazar esta solicitud? La cuenta quedará conservada y sin acceso.')">
+                  <form method="post" action="<?= site_url('admin/solicitudes/' . (int) $pendingUser['id'] . '/rechazar') ?>" data-confirm-title="Rechazar solicitud" data-confirm-message="¿Rechazar esta solicitud? La cuenta quedará conservada y sin acceso." data-confirm-action="Rechazar" onsubmit="return confirm(this.dataset.confirmMessage)">
                     <?= csrf_field() ?>
                     <button
                       type="submit"

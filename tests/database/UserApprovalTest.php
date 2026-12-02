@@ -271,6 +271,41 @@ final class UserApprovalTest extends CIUnitTestCase
                 $body,
             );
         }
+        $this->assertMatchesRegularExpression(
+            '/<form[^>]*action="[^"]*\/rechazar"[^>]*data-confirm-title="Rechazar solicitud"[^>]*data-confirm-message="[^"]+"[^>]*data-confirm-action="Rechazar"[^>]*>\s*<input[^>]*name="csrf_test_name"/',
+            $body,
+        );
+    }
+
+    public function testAdminDeactivationFormsUseConfirmationDialog(): void
+    {
+        $administrator = $this->registerTestUser('confirm-admin@example.test');
+        $this->registerTestUser('confirm-pending@example.test');
+        $administratorRoleId = (new RolModel())->getIdByName(RolModel::ROLE_ADMINISTRATOR);
+        $this->db->table('rol_usuario')
+            ->where('usuario_id', $administrator['userId'])
+            ->update(['rol_id' => $administratorRoleId]);
+        $this->db->table('usuarios')
+            ->where('id', $administrator['userId'])
+            ->update(['estado_solicitud' => UserModel::REQUEST_APPROVED]);
+        $this->db->table('servicios')->insert([
+            'nombre' => 'Servicio de prueba',
+            'categoria' => 'Agua',
+            'proveedor' => 'Proveedor de prueba',
+            'unidad_medida_std' => 'm3',
+        ]);
+
+        foreach ([
+            'usuarios' => 'Dar de baja cuenta',
+            'tipos-servicio' => 'Eliminar tipo de servicio',
+        ] as $route => $title) {
+            $response = $this->withSession(['user_id' => $administrator['userId']])->get($route);
+            $response->assertOK();
+            $body = $response->response()->getBody();
+            $this->assertStringContainsString('data-confirm-title="' . $title . '"', $body);
+            $this->assertStringContainsString('id="confirmation-dialog"', $body);
+            $this->assertStringContainsString('js/confirmation-dialog.js', $body);
+        }
     }
 
     public function testAdministratorApprovesPendingUserThroughProtectedCsrfRoute(): void
