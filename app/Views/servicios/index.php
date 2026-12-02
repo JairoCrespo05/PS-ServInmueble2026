@@ -380,6 +380,6 @@ $editandoAsociacion = $editAssociationId !== null;
   </div>
 
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/servicios.js') ?>?v=5"></script>
+  <script src="<?= base_url('js/servicios.js') ?>?v=6"></script>
 </body>
 </html>

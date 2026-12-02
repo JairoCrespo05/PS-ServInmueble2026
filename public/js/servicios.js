@@ -26,11 +26,16 @@ if (searchInput && categoryFilter && emptyState && serviceList) {
 }
 
 document.querySelectorAll("[data-toggle-associations]").forEach((button) => {
+  let animation = null;
+
   button.addEventListener("click", () => {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
     const expanded = button.getAttribute("aria-expanded") === "true";
+    const startHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;
 
-    panel.hidden = expanded;
+    if (animation) animation.cancel();
+    panel.hidden = false;
+    panel.inert = expanded;
     button.setAttribute("aria-expanded", String(!expanded));
     button.setAttribute(
       "aria-label",
@@ -38,6 +43,25 @@ document.querySelectorAll("[data-toggle-associations]").forEach((button) => {
     );
     button.title = `${expanded ? "Ver" : "Ocultar"} inmuebles`;
     button.querySelector(".icon").textContent = expanded ? "expand_more" : "expand_less";
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      panel.hidden = expanded;
+      panel.style.overflow = "";
+      animation = null;
+      return;
+    }
+
+    const endHeight = expanded ? 0 : panel.getBoundingClientRect().height;
+    panel.style.overflow = "hidden";
+    animation = panel.animate(
+      [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+      { duration: 250, easing: "ease-in-out" },
+    );
+    animation.onfinish = () => {
+      panel.hidden = expanded;
+      panel.style.overflow = "";
+      animation = null;
+    };
   });
 });
 
