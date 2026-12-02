@@ -39,7 +39,7 @@ $editandoAsociacion = $editAssociationId !== null;
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
-  <link rel="stylesheet" href="<?= base_url('css/servicios-asociados.css') ?>?v=6">
+  <link rel="stylesheet" href="<?= base_url('css/servicios-asociados.css') ?>?v=7">
 
 </head>
 <body class="services-associations-page">
@@ -140,7 +140,12 @@ $editandoAsociacion = $editAssociationId !== null;
               <div class="service-title">
                 <span class="service-icon icon" aria-hidden="true"><?= esc($iconoServicio($servicio)) ?></span>
                 <div>
-                  <h2 class="service-name"><?= esc($servicio['nombre']) ?></h2>
+                  <div class="service-name-row">
+                    <h2 class="service-name"><?= esc($servicio['nombre']) ?></h2>
+                    <span class="association-count<?= $servicio['inmuebles'] === [] ? ' none' : '' ?>">
+                      <?= esc(count($servicio['inmuebles'])) ?> <?= count($servicio['inmuebles']) === 1 ? 'inmueble' : 'inmuebles' ?>
+                    </span>
+                  </div>
                   <span class="service-category"><?= esc($servicio['categoria']) ?></span>
                   <div class="service-meta">
                     <span><strong>Proveedor:</strong> <?= esc($servicio['proveedor']) ?></span>
@@ -157,7 +162,8 @@ $editandoAsociacion = $editAssociationId !== null;
                     aria-expanded="true"
                     aria-controls="service-associations-<?= esc($servicio['id'], 'attr') ?>"
                     aria-label="Ocultar inmuebles asociados a <?= esc($servicio['nombre'], 'attr') ?>"
-                  ><span class="icon" aria-hidden="true">expand_less</span>Ocultar inmuebles</button>
+                    title="Ocultar inmuebles"
+                  ><span class="icon" aria-hidden="true">expand_less</span></button>
                 <?php endif ?>
                 <button
                   class="crud-button crud-button--create"
@@ -167,9 +173,6 @@ $editandoAsociacion = $editAssociationId !== null;
                   data-associated-ids="<?= esc(json_encode($servicio['inmueble_ids']), 'attr') ?>"
                   <?= count($servicio['inmueble_ids']) >= count($inmuebles) ? 'disabled' : '' ?>
                 ><span class="icon" aria-hidden="true">add_link</span>Asociar</button>
-                <span class="association-count<?= $servicio['inmuebles'] === [] ? ' none' : '' ?>">
-                  <?= esc(count($servicio['inmuebles'])) ?> <?= count($servicio['inmuebles']) === 1 ? 'inmueble' : 'inmuebles' ?>
-                </span>
               </div>
             </header>
 
@@ -377,6 +380,6 @@ $editandoAsociacion = $editAssociationId !== null;
   </div>
 
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/servicios.js') ?>?v=4"></script>
+  <script src="<?= base_url('js/servicios.js') ?>?v=5"></script>
 </body>
 </html>

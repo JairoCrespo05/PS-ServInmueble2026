@@ -46,6 +46,8 @@ final class ServiceListingTest extends CIUnitTestCase
         $serviceName = $xpath->query('.//h2[@class="service-name"]', $cards->item(0));
         $this->assertNotFalse($serviceName);
         $this->assertSame('Servicio asociado de prueba', trim($serviceName->item(0)->textContent));
+        $this->assertSame(1, $xpath->query('//div[contains(@class, "service-name-row")]/h2[@class="service-name"]/following-sibling::span[contains(@class, "association-count")]')->length);
+        $this->assertSame(1, $xpath->query('//button[@data-toggle-associations and @aria-expanded="true" and @aria-label]')->length);
         $this->assertSame(1, $xpath->query('//span[@data-state-domain="vinculo" and @data-state="activo"]')->length);
         $this->assertSame(1, $xpath->query('//span[@data-state-domain="inmueble" and @data-state="activo"]')->length);
         $this->assertSame(1, $xpath->query('//button[@id="open-associate" and contains(@class, "crud-button--create")]')->length);

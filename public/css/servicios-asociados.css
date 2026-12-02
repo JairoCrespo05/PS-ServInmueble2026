@@ -211,6 +211,13 @@
   font-size: 15px;
 }
 
+.services-associations-page .service-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .services-associations-page .service-category {
   background: #eaf1f7;
   color: #526b7e;
@@ -231,8 +238,11 @@
 
 .services-associations-page .association-toggle {
   display: inline-flex;
+  width: 40px;
+  height: 40px;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  padding: 0;
   border-color: #d7e1ea;
   background: #fff;
   color: #102a43;

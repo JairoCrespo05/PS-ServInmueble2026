@@ -36,7 +36,8 @@ document.querySelectorAll("[data-toggle-associations]").forEach((button) => {
       "aria-label",
       `${expanded ? "Ver" : "Ocultar"} inmuebles asociados a ${button.closest("[data-service-card]").querySelector(".service-name").textContent.trim()}`,
     );
-    button.innerHTML = `<span class="icon" aria-hidden="true">${expanded ? "expand_more" : "expand_less"}</span>${expanded ? "Ver" : "Ocultar"} inmuebles`;
+    button.title = `${expanded ? "Ver" : "Ocultar"} inmuebles`;
+    button.querySelector(".icon").textContent = expanded ? "expand_more" : "expand_less";
   });
 });
 
