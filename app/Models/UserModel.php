@@ -37,6 +37,9 @@ class UserModel extends Model
     public const REQUEST_REJECTION_NOT_PENDING = 'request_rejection_not_pending';
     public const REQUEST_REOPEN_SUCCESS        = 'request_reopen_success';
     public const REQUEST_REOPEN_NOT_REJECTED   = 'request_reopen_not_rejected';
+    public const PASSWORD_CHANGE_SUCCESS       = 'password_change_success';
+    public const PASSWORD_CHANGE_INVALID       = 'password_change_invalid';
+    public const PASSWORD_CHANGE_FAILED        = 'password_change_failed';
 
     protected $table         = 'usuarios';
     protected $primaryKey    = 'id';
@@ -71,6 +74,37 @@ class UserModel extends Model
             'status' => self::LOGIN_SUCCESS,
             'user'   => $identity,
         ];
+    }
+
+    public function changePersonalPassword(int $userId, string $currentPassword, string $newPassword): string
+    {
+        $user = $this->db->table('usuarios')
+            ->select('password')
+            ->where('id', $userId)
+            ->where('activo', 1)
+            ->get()
+            ->getRowArray();
+
+        if ($user === null || ! password_verify($currentPassword, $user['password'])) {
+            return self::PASSWORD_CHANGE_INVALID;
+        }
+
+        $updated = $this->db->table('usuarios')
+            ->where('id', $userId)
+            ->where('activo', 1)
+            ->where('password', $user['password'])
+            ->update([
+                'password' => password_hash($newPassword, PASSWORD_DEFAULT),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+        if (! $updated) {
+            return self::PASSWORD_CHANGE_FAILED;
+        }
+
+        return $this->db->affectedRows() === 1
+            ? self::PASSWORD_CHANGE_SUCCESS
+            : self::PASSWORD_CHANGE_INVALID;
     }
 
     /**
@@ -161,6 +195,38 @@ class UserModel extends Model
         $user['activo'] = (bool) $user['activo'];
 
         return $user;
+    }
+
+    /**
+     * @return array{id: int, nombre: string, apellido: string, email: string, telefono: ?string}|null
+     */
+    public function findPersonalProfile(int $userId): ?array
+    {
+        $profile = $this->db->table('usuarios')
+            ->select('id, nombre, apellido, email, telefono')
+            ->where('id', $userId)
+            ->where('activo', 1)
+            ->get()
+            ->getRowArray();
+
+        if ($profile === null) {
+            return null;
+        }
+
+        $profile['id'] = (int) $profile['id'];
+
+        return $profile;
+    }
+
+    /**
+     * @param array{nombre: string, apellido: string, email: string, telefono: string} $profileData
+     */
+    public function updatePersonalProfile(int $userId, array $profileData): bool
+    {
+        return $this->db->table('usuarios')
+            ->where('id', $userId)
+            ->where('activo', 1)
+            ->update($profileData + ['updated_at' => date('Y-m-d H:i:s')]);
     }
 
     /**

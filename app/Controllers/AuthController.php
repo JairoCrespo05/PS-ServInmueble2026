@@ -63,7 +63,7 @@ class AuthController extends BaseController
             'last_name'        => 'required|max_length[100]',
             'email'            => 'required|valid_email|max_length[150]',
             'phone'            => 'permit_empty|max_length[30]|regex_match[/^[0-9+() -]{8,30}$/]',
-            'password'         => 'required|min_length[8]|max_length[72]|regex_match[/[0-9]/]|regex_match[/[!@#$%^&*(),.?":{}<>\x7C]/]',
+            'password'         => \Config\Validation::PASSWORD_RULE,
             'confirm_password' => 'required|matches[password]',
             'terms'            => 'required|in_list[1]',
         ];
