@@ -10,9 +10,34 @@ $routes->get('/login', 'Init::login');
 $routes->get('/sing_up', 'Init::singUp');
 
 $routes->get('/home', 'Home::home', ['filter' => 'auth']);
+
+// ==========================================
+// DASHBOARD - CONSUMO PROPIETARIO
+// ==========================================
+
 $routes->get('/home/consumos', 'Home::ownerConsumptionReport', [
     'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER],
 ]);
+
+// ==========================================
+// PERFIL - PROPIETARIO Y ADMINISTRADOR
+// ==========================================
+$routes->get('/perfil', 'PerfilController::index', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER . ',' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+
+$routes->post('/perfil', 'PerfilController::update', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER . ',' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+
+$routes->get('/perfil/seguridad', 'PerfilController::security', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER . ',' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+
+$routes->post('/perfil/seguridad', 'PerfilController::updatePassword', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER . ',' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+
 $routes->get('/admin/dashboard/grafico', 'Home::adminChart', [
     'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
 ]);

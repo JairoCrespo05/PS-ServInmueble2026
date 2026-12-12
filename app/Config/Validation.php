@@ -10,6 +10,8 @@ use CodeIgniter\Validation\StrictRules\Rules;
 
 class Validation extends BaseConfig
 {
+    public const PASSWORD_RULE = 'required|min_length[8]|max_length[72]|regex_match[/[0-9]/]|regex_match[/[!@#$%^&*(),.?":{}<>\x7C]/]';
+
     // --------------------------------------------------------------------
     // Setup
     // --------------------------------------------------------------------

@@ -88,6 +88,18 @@ El módulo de facturas permite consultar el listado y el detalle, cargar nuevas 
 
 El pago registra fecha, monto total y medio de pago; no admite pagos parciales. El detalle de cada factura permite adjuntar por separado un comprobante de factura y, una vez pagada, un comprobante de pago. Cada tipo admite un archivo PDF o JPG de hasta 5 MB. Los archivos se guardan bajo `writable/uploads/comprobantes`, fuera del directorio público, y se consultan mediante un visor y endpoints que comprueban que la factura pertenezca al propietario autenticado. El visor ofrece una descarga explícita para ambos formatos. La migración `AddInvoiceReceipts` agrega las referencias de archivo a `facturas`; no se crea una entidad `Pago` independiente porque el pago actual forma parte de esa entidad. La migración `AddInvoiceServicePeriodUniqueKey` evita duplicar una factura por servicio asociado y período.
 
+El perfil personal está disponible en `/perfil` para usuarios con rol vigente
+Administrador o Propietario. Cada persona puede modificar únicamente su nombre,
+apellido, email y teléfono; el rol y el estado de la cuenta no se editan desde
+esta pantalla. El email debe ser único y el teléfono, si se informa, debe tener
+un formato admitido.
+
+En `/perfil/seguridad`, Administradores y Propietarios pueden cambiar su
+contraseña indicando la actual y confirmando la nueva. Se aplican las reglas
+de contraseña del registro y se regenera la sesión actual después del cambio.
+Las demás sesiones no se cierran automáticamente. La autenticación en dos
+pasos y la gestión de dispositivos no forman parte de esta opción.
+
 Al registrar o modificar un inmueble, su superficie debe ser de al menos
 50 m². Esta validación no modifica registros existentes.
 

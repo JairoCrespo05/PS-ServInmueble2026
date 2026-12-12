@@ -111,6 +111,15 @@ $isAdministrator = $isAdministrator ?? false;
   <div class="sidebar-footer">
     <ul class="nav-list">
       <li>
+        <a href="<?= site_url('perfil') ?>" class="nav-link<?= $activeNav === 'perfil' ? ' active' : '' ?>" title="Mi perfil"<?= $activeNav === 'perfil' ? ' aria-current="page"' : '' ?>>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M5 21a7 7 0 0 1 14 0"></path>
+          </svg>
+          <span class="nav-text">Mi perfil</span>
+        </a>
+      </li>
+      <li>
         <form method="post" action="<?= site_url('logout') ?>">
           <?= csrf_field() ?>
           <button type="submit" class="nav-link logout-button" title="Cerrar Sesión">
