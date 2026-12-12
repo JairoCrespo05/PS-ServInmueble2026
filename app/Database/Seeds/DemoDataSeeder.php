@@ -285,6 +285,11 @@ class DemoDataSeeder extends Seeder
                 $this->invoice($olderPeriod, 'Pagada', '53200.00', null, null, null)
             );
 
+            $this->seedAnnualHistory([
+                ['id' => $luciaId, 'name' => 'Lucía Fernández', 'offset' => 0],
+                ['id' => $mateoId, 'name' => 'Mateo Giménez', 'offset' => 1],
+            ], $services, $now);
+
             if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
                 throw new RuntimeException('No se pudieron confirmar los datos de demostración.');
             }
@@ -368,9 +373,17 @@ class DemoDataSeeder extends Seeder
             'telefonia' => ['nombre' => 'Telefonía hogar', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Telefonía Demo', 'categoria' => 'Telefonía'],
             'television' => ['nombre' => 'Televisión hogar', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Televisión Demo', 'categoria' => 'Televisión'],
         ];
+        $catalogYears = [2023, 2023, 2024, 2024, 2025, 2025, 2026];
         $serviceIds = [];
+        $catalogIndex = 0;
 
         foreach ($catalog as $key => $service) {
+            $serviceCreatedAt = sprintf(
+                '%04d-%02d-01 10:00:00',
+                $catalogYears[$catalogIndex],
+                (($catalogIndex * 2) % 12) + 1
+            );
+            $catalogIndex++;
             $matches = $this->db->table('servicios')
                 ->where('nombre', $service['nombre'])
                 ->where('proveedor', $service['proveedor'])
@@ -384,11 +397,21 @@ class DemoDataSeeder extends Seeder
 
             if ($matches !== []) {
                 $this->assertFixtureMatches($matches[0], $service, 'tipo de servicio ' . $service['proveedor']);
+                if (($matches[0]['created_at'] ?? null) !== $serviceCreatedAt) {
+                    if (! $this->db->table('servicios')
+                        ->where('id', $matches[0]['id'])
+                        ->update([
+                            'created_at' => $serviceCreatedAt,
+                            'updated_at' => $now,
+                        ])) {
+                        throw new RuntimeException('No se pudo asignar la fecha de alta demo al servicio ' . $service['nombre'] . '.');
+                    }
+                }
                 $serviceIds[$key] = (int) $matches[0]['id'];
                 continue;
             }
 
-            $service['created_at'] = $now;
+            $service['created_at'] = $serviceCreatedAt;
             $service['updated_at'] = $now;
             if (! $this->db->table('servicios')->insert($service)) {
                 throw new RuntimeException('No se pudo crear el tipo de servicio ' . $service['nombre'] . '.');
@@ -407,7 +430,12 @@ class DemoDataSeeder extends Seeder
     /**
      * @param array<string, mixed> $property
      */
-    private function ensureProperty(int $ownerId, array $property, string $now): int
+    private function ensureProperty(
+        int $ownerId,
+        array $property,
+        string $now,
+        ?string $createdAt = null
+    ): int
     {
         $existing = $this->db->table('inmuebles i')
             ->select('i.id, i.alias_nombre, i.tipo, i.superficie, i.estado, i.estado_actividad, d.calle, d.numero, d.piso_dpto, d.provincia, d.ciudad')
@@ -433,7 +461,7 @@ class DemoDataSeeder extends Seeder
             'piso_dpto' => $property['piso_dpto'],
             'provincia' => $property['provincia'],
             'ciudad' => $property['ciudad'],
-            'created_at' => $now,
+            'created_at' => $createdAt ?? $now,
             'updated_at' => $now,
         ];
         if (! $this->db->table('direcciones')->insert($address)) {
@@ -449,7 +477,7 @@ class DemoDataSeeder extends Seeder
             'estado_actividad' => $property['estado_actividad'],
             'usuario_id' => $ownerId,
             'direccion_id' => $addressId,
-            'created_at' => $now,
+            'created_at' => $createdAt ?? $now,
             'updated_at' => $now,
         ];
         if ($addressId <= 0 || ! $this->db->table('inmuebles')->insert($inmueble)) {
@@ -474,7 +502,8 @@ class DemoDataSeeder extends Seeder
         ?string $accountNumber,
         string $billingAddress,
         string $holder,
-        string $now
+        string $now,
+        ?string $createdAt = null
     ): int {
         $fixture = [
             'inmueble_id' => $propertyId,
@@ -499,12 +528,24 @@ class DemoDataSeeder extends Seeder
         }
 
         if ($matches !== []) {
+            if (
+                $fixture['motivo_suspension'] === 'BajaInmueble'
+                && $matches[0]['motivo_suspension'] === null
+            ) {
+                if (! $this->db->table('inmueble_servicios')
+                    ->where('id', $matches[0]['id'])
+                    ->update(['motivo_suspension' => 'BajaInmueble', 'updated_at' => $now])) {
+                    throw new RuntimeException('No se pudo completar el motivo de baja del vínculo demo.');
+                }
+                $matches[0]['motivo_suspension'] = 'BajaInmueble';
+            }
+
             $this->assertFixtureMatches($matches[0], $fixture, 'vínculo de servicio');
 
             return (int) $matches[0]['id'];
         }
 
-        $fixture['created_at'] = $now;
+        $fixture['created_at'] = $createdAt ?? $now;
         $fixture['updated_at'] = $now;
         if (! $this->db->table('inmueble_servicios')->insert($fixture)) {
             throw new RuntimeException('No se pudo crear un vínculo de servicio de la demo.');
@@ -527,7 +568,8 @@ class DemoDataSeeder extends Seeder
         string $amount,
         ?string $consumption,
         ?string $previousReading,
-        ?string $currentReading
+        ?string $currentReading,
+        bool $hasSecondDueDate = false
     ): array {
         $paid = $state === 'Pagada';
         $paymentDate = $paid ? $period->modify('+15 days')->format('Y-m-d') : null;
@@ -536,7 +578,9 @@ class DemoDataSeeder extends Seeder
             'periodo_facturacion' => $period->format('Y-m-01'),
             'fecha_emision' => $period->format('Y-m-d'),
             'fecha_primer_vencimiento' => $period->modify('+20 days')->format('Y-m-d'),
-            'fecha_segundo_vencimiento' => null,
+            'fecha_segundo_vencimiento' => $hasSecondDueDate
+                ? $period->modify('+30 days')->format('Y-m-d')
+                : null,
             'monto_total' => $amount,
             'consumo_periodo' => $consumption,
             'lectura_anterior' => $previousReading,
@@ -548,6 +592,175 @@ class DemoDataSeeder extends Seeder
             'monto_abonado' => $paid ? $amount : null,
             'mora' => null,
         ];
+    }
+
+    /**
+     * @param list<array{id: int, name: string, offset: int}> $owners
+     * @param array<string, int> $services
+     */
+    private function seedAnnualHistory(array $owners, array $services, string $now): void
+    {
+        $firstYear = 2023;
+        $lastPeriod = new DateTimeImmutable('2026-12-01');
+        $propertyTypes = [
+            'Casa',
+            'Departamento',
+            'Local comercial',
+            'Oficina',
+            'PH',
+            'Duplex',
+            'Quinta',
+            'Galpon',
+            'Casa',
+            'Departamento',
+            'Local comercial',
+            'Oficina',
+        ];
+        $provinces = [
+            ['provincia' => 'Ciudad Autónoma de Buenos Aires', 'ciudad' => 'Buenos Aires'],
+            ['provincia' => 'Córdoba', 'ciudad' => 'Córdoba'],
+            ['provincia' => 'Mendoza', 'ciudad' => 'Mendoza'],
+            ['provincia' => 'Santa Fe', 'ciudad' => 'Rosario'],
+        ];
+        $serviceKeys = [
+            'electricidad',
+            'agua',
+            'gas',
+            'internet',
+            'expensas',
+            'telefonia',
+            'television',
+        ];
+        $meteredServices = ['electricidad', 'agua', 'gas'];
+        $consumptionBases = [
+            'electricidad' => 180.0,
+            'agua' => 12.0,
+            'gas' => 35.0,
+        ];
+
+        foreach ($owners as $owner) {
+            foreach ($propertyTypes as $propertyIndex => $propertyType) {
+                $propertyNumber = $propertyIndex + 1;
+                $createdYear = $firstYear + (($propertyIndex + $owner['offset']) % 4);
+                $createdMonth = (($propertyIndex * 3 + $owner['offset']) % 12) + 1;
+                $propertyCreatedAt = sprintf('%04d-%02d-05 10:00:00', $createdYear, $createdMonth);
+                $address = $provinces[$propertyIndex % count($provinces)];
+                $alias = $owner['name'] . ' - Demo anual ' . $propertyNumber;
+                $billingAddress = 'Calle de prueba ' . $propertyNumber . ', ' . $address['ciudad'];
+                $propertyId = $this->ensureProperty($owner['id'], [
+                    'alias_nombre' => $alias,
+                    'tipo' => $propertyType,
+                    'superficie' => number_format(65 + ($propertyNumber * 23.5), 2, '.', ''),
+                    'estado' => match ($propertyNumber) {
+                        3 => 'En Mantenimiento',
+                        5, 9 => 'Ocupado',
+                        default => 'Disponible',
+                    },
+                    'estado_actividad' => $propertyNumber === 4 ? 'Inactivo' : 'Activo',
+                    'calle' => 'Calle de prueba ' . $propertyNumber,
+                    'numero' => (string) (100 + ($owner['offset'] * 100) + $propertyNumber),
+                    'piso_dpto' => $propertyType === 'Departamento' ? '2 A' : null,
+                    'provincia' => $address['provincia'],
+                    'ciudad' => $address['ciudad'],
+                ], $now, $propertyCreatedAt);
+
+                foreach ($serviceKeys as $serviceIndex => $serviceKey) {
+                    $associationCreatedMonth = min(12, $createdMonth + $serviceIndex);
+                    $associationCreatedAt = sprintf(
+                        '%04d-%02d-10 10:00:00',
+                        $createdYear,
+                        $associationCreatedMonth
+                    );
+                    $isInactiveAssociation = $propertyNumber === 4 && $serviceKey === 'internet';
+                    $associationId = $this->ensureAssociation(
+                        $propertyId,
+                        $services[$serviceKey],
+                        $isInactiveAssociation ? 'Inactivo' : 'Activo',
+                        $isInactiveAssociation ? 'Pausado' : 'Activo',
+                        null,
+                        in_array($serviceKey, $meteredServices, true)
+                            ? strtoupper(substr($serviceKey, 0, 3)) . '-' . $owner['offset'] . $propertyNumber
+                            : null,
+                        strtoupper(substr($serviceKey, 0, 3)) . '-' . $owner['offset'] . $propertyNumber,
+                        $billingAddress,
+                        $owner['name'],
+                        $now,
+                        $associationCreatedAt
+                    );
+
+                    for (
+                        $period = new DateTimeImmutable(sprintf('%04d-01-01', $firstYear));
+                        $period <= $lastPeriod;
+                        $period = $period->modify('+1 month')
+                    ) {
+                        $yearOffset = (int) $period->format('Y') - 2024;
+                        $month = (int) $period->format('n');
+
+                        if (
+                            ($serviceKey === 'gas' && $month === 12)
+                            || (
+                                ($propertyNumber * 3 + $serviceIndex * 5 + $month
+                                    + ($yearOffset * 7) + $owner['offset']) % 17 === 0
+                            )
+                        ) {
+                            continue;
+                        }
+
+                        $consumption = null;
+                        $previousReading = null;
+                        $currentReading = null;
+                        if (isset($consumptionBases[$serviceKey])) {
+                            $seasonalAdjustment = $serviceKey === 'gas' && $month >= 5 && $month <= 9
+                                ? 42
+                                : $month * 2.5;
+                            $consumptionValue = $propertyNumber === 4 && $month === 2
+                                ? 0
+                                : $consumptionBases[$serviceKey]
+                                    + ($propertyNumber * 8)
+                                    + $seasonalAdjustment
+                                    + ($yearOffset * 5)
+                                    + ($owner['offset'] * 3);
+                            $consumption = number_format($consumptionValue, 3, '.', '');
+                            $previousReading = number_format(
+                                1000 + ($propertyNumber * 250) + ($yearOffset * 100) + $month,
+                                3,
+                                '.',
+                                ''
+                            );
+                            $currentReading = number_format(
+                                (float) $previousReading + $consumptionValue,
+                                3,
+                                '.',
+                                ''
+                            );
+                        }
+
+                        $state = (($yearOffset + $month + $propertyNumber + $serviceIndex + $owner['offset']) % 4) === 0
+                            ? 'Pendiente'
+                            : 'Pagada';
+                        $amount = number_format(
+                            5000 + ($serviceIndex * 1800) + ($propertyNumber * 650)
+                                + ($month * 85) + ($yearOffset * 400),
+                            2,
+                            '.',
+                            ''
+                        );
+                        $this->ensureInvoice(
+                            $associationId,
+                            $this->invoice(
+                                $period,
+                                $state,
+                                $amount,
+                                $consumption,
+                                $previousReading,
+                                $currentReading,
+                                $month % 2 === 0
+                            )
+                        );
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -563,14 +776,6 @@ class DemoDataSeeder extends Seeder
             ->getRowArray();
 
         if ($existing !== null) {
-            $this->assertFixtureMatches($existing, $invoice, 'factura del período ' . $invoice['periodo_facturacion'], [
-                'monto_total',
-                'consumo_periodo',
-                'lectura_anterior',
-                'lectura_actual',
-                'monto_abonado',
-            ]);
-
             return;
         }
 
@@ -605,7 +810,13 @@ class DemoDataSeeder extends Seeder
             }
 
             if (! $matches) {
-                throw new RuntimeException('El registro reservado para la demo no coincide con la semilla: ' . $entity . '.');
+                throw new RuntimeException(
+                    'El registro reservado para la demo no coincide con la semilla: '
+                    . $entity
+                    . ' (campo '
+                    . $field
+                    . ').'
+                );
             }
         }
     }

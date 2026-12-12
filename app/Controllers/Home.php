@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\AdminDashboardModel;
 use App\Models\FacturaModel;
+use App\Models\OwnerConsumptionReportModel;
 use App\Models\OwnerDashboardModel;
 use App\Models\RolModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
@@ -36,6 +37,8 @@ class Home extends BaseController
                 $chartYears = $dashboard->findAvailableChartYears();
                 $chartMetric = AdminDashboardModel::CHART_PROPERTIES;
                 $chartYear = $chartYears[0];
+                $consumptionYears = $dashboard->findAvailableConsumptionYears();
+                $consumptionYear = $consumptionYears[0];
                 $viewData = [
                     'user'                 => $user,
                     'isAdministrator'      => true,
@@ -45,6 +48,8 @@ class Home extends BaseController
                     'adminChartYear'       => $chartYear,
                     'adminChartData'       => $dashboard->findMonthlyChartData($chartYear, $chartMetric),
                     'adminOverdueInvoices' => $dashboard->findOverdueInvoiceDetails($overduePage),
+                    'adminConsumptionYears' => $consumptionYears,
+                    'adminConsumptionYear' => $consumptionYear,
                 ];
             } catch (DatabaseException $exception) {
                 log_message('error', 'No se pudieron cargar los datos del dashboard de administración ({exception}).', [
@@ -113,5 +118,185 @@ class Home extends BaseController
                 ->setStatusCode(503)
                 ->setJSON(['error' => 'No se pudo cargar el gráfico. Intentá nuevamente.']);
         }
+    }
+
+    public function ownerConsumptionReport(): ResponseInterface
+    {
+        $ownerId = (int) session()->get('user_id');
+        $reportModel = new OwnerConsumptionReportModel();
+
+        try {
+            $properties = $reportModel->findPropertiesForOwner($ownerId);
+            $defaultPropertyId = $properties[0]['id'] ?? null;
+            $propertyId = $this->getPositiveIntegerQueryParameter('property_id', $defaultPropertyId);
+            if ($propertyId === false) {
+                return $this->response
+                    ->setStatusCode(400)
+                    ->setJSON(['error' => 'El inmueble seleccionado no es válido.']);
+            }
+            if (
+                $propertyId !== null
+                && ! in_array($propertyId, array_column($properties, 'id'), true)
+            ) {
+                return $this->response
+                    ->setStatusCode(404)
+                    ->setJSON(['error' => 'El inmueble seleccionado no está disponible en tu cuenta.']);
+            }
+
+            $availableYears = $propertyId === null
+                ? [(int) date('Y'), (int) date('Y') - 1]
+                : $reportModel->findAvailableYearsForProperty($ownerId, $propertyId);
+            $defaultCurrentYear = $availableYears[0] ?? (int) date('Y');
+            $defaultComparisonYear = $availableYears[1] ?? $defaultCurrentYear - 1;
+
+            $currentYear = $this->getYearQueryParameter('current_year', $defaultCurrentYear);
+            $comparisonYear = $this->getYearQueryParameter('comparison_year', $defaultComparisonYear);
+
+            if (
+                $currentYear === null
+                || $comparisonYear === null
+                || $currentYear === $comparisonYear
+            ) {
+                return $this->response
+                    ->setStatusCode(400)
+                    ->setJSON(['error' => 'Los filtros del informe de consumo no son válidos.']);
+            }
+
+            if (
+                ! in_array($currentYear, $availableYears, true)
+                || ! in_array($comparisonYear, $availableYears, true)
+            ) {
+                return $this->response
+                    ->setStatusCode(400)
+                    ->setJSON(['error' => 'Seleccioná años disponibles para el inmueble elegido.']);
+            }
+
+            $report = $propertyId === null
+                ? null
+                : $reportModel->findAnnualMetricsForProperty(
+                    $ownerId,
+                    $propertyId,
+                    $currentYear,
+                    $comparisonYear
+                );
+
+            if ($propertyId !== null && $report === null) {
+                return $this->response
+                    ->setStatusCode(404)
+                    ->setJSON(['error' => 'El inmueble seleccionado no está disponible en tu cuenta.']);
+            }
+
+            return $this->response->setJSON([
+                'properties' => $properties,
+                'years' => $availableYears,
+                'selected' => [
+                    'property_id' => $propertyId,
+                    'current_year' => $currentYear,
+                    'comparison_year' => $comparisonYear,
+                ],
+                'report' => $report,
+            ]);
+        } catch (DatabaseException $exception) {
+            log_message('error', 'No se pudo cargar el informe de consumo del propietario ({exception}).', [
+                'exception' => get_class($exception),
+            ]);
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['error' => 'No se pudo cargar el informe de consumo. Intentá nuevamente.']);
+        }
+    }
+
+    public function adminServiceConsumption(): ResponseInterface
+    {
+        $yearInput = $this->request->getGet('year');
+        if (
+            ! is_string($yearInput)
+            || preg_match('/\A\d{4}\z/', $yearInput) !== 1
+            || (int) $yearInput < 1
+            || (int) $yearInput > 9998
+        ) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON(['error' => 'El año seleccionado no es válido.']);
+        }
+
+        try {
+            $dashboard = new AdminDashboardModel();
+            $year = (int) $yearInput;
+            if (! in_array($year, $dashboard->findAvailableConsumptionYears(), true)) {
+                return $this->response
+                    ->setStatusCode(400)
+                    ->setJSON(['error' => 'El año seleccionado no tiene consumos disponibles.']);
+            }
+
+            return $this->response->setJSON([
+                'year' => $year,
+                'services' => $dashboard->findServiceConsumptionByYear($year),
+            ]);
+        } catch (DatabaseException $exception) {
+            log_message('error', 'No se pudo cargar el consumo global por servicio ({exception}).', [
+                'exception' => get_class($exception),
+            ]);
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['error' => 'No se pudo cargar el consumo global. Intentá nuevamente.']);
+        }
+    }
+
+    public function adminPropertyInvoiceHistory(int $propertyId): ResponseInterface
+    {
+        try {
+            $history = (new AdminDashboardModel())->findPropertyInvoiceHistory($propertyId);
+            if ($history === null) {
+                return $this->response
+                    ->setStatusCode(404)
+                    ->setJSON(['error' => 'No se encontró el historial del inmueble solicitado.']);
+            }
+
+            return $this->response->setJSON($history);
+        } catch (DatabaseException $exception) {
+            log_message('error', 'No se pudo cargar el historial de facturas del inmueble ({exception}).', [
+                'exception' => get_class($exception),
+            ]);
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['error' => 'No se pudo cargar el historial de facturas. Intentá nuevamente.']);
+        }
+    }
+
+    private function getPositiveIntegerQueryParameter(string $name, ?int $default): int|false|null
+    {
+        $input = $this->request->getGet($name);
+        if ($input === null) {
+            return $default;
+        }
+
+        if (! is_string($input) || ! ctype_digit($input) || (int) $input < 1) {
+            return false;
+        }
+
+        return (int) $input;
+    }
+
+    private function getYearQueryParameter(string $name, int $default): ?int
+    {
+        $input = $this->request->getGet($name);
+        if ($input === null) {
+            return $default;
+        }
+
+        if (
+            ! is_string($input)
+            || preg_match('/\A\d{4}\z/', $input) !== 1
+            || (int) $input < 1
+            || (int) $input > 9998
+        ) {
+            return null;
+        }
+
+        return (int) $input;
     }
 }

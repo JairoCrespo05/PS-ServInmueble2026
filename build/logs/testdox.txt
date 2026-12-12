@@ -1,5 +1,3 @@
-Property States
- [ ] Only three states are accepted on create and update
- [ ] Reactivation requires explicit confirmation
- [ ] Deactivation preserves state and requires confirmation to reactivate
+Admin Dashboard Metrics
+ [x] Administrator dashboard consolidates approved owner metrics and overdue invoices
 

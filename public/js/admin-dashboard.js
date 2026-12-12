@@ -27,6 +27,13 @@
     });
   }
 
+  function restartChartAnimation() {
+    monthsList.classList.remove('is-animating');
+    requestAnimationFrame(function () {
+      if (!monthsList.hidden) monthsList.classList.add('is-animating');
+    });
+  }
+
   async function loadChart() {
     const requestId = ++latestRequest;
     const year = yearSelect.value;
@@ -36,6 +43,7 @@
     url.searchParams.set('metric', metric);
     dashboard.setAttribute('aria-busy', 'true');
     monthsList.hidden = true;
+    monthsList.classList.remove('is-animating');
     retryButton.hidden = true;
     status.textContent = 'Cargando gráfico…';
 
@@ -60,6 +68,7 @@
 
       renderChart(result.values);
       monthsList.hidden = false;
+      restartChartAnimation();
       const total = result.values.reduce(function (sum, value) { return sum + value; }, 0);
       status.textContent = total === 0
         ? 'No hay altas de ' + metricLabels[metric] + ' para ' + year + '.'
@@ -76,4 +85,297 @@
   yearSelect.addEventListener('change', loadChart);
   metricSelect.addEventListener('change', loadChart);
   retryButton.addEventListener('click', loadChart);
+
+  const consumptionDashboard = document.getElementById('adminServiceConsumption');
+  const consumptionYearSelect = document.getElementById('adminConsumptionYear');
+  const consumptionServices = document.getElementById('adminConsumptionServices');
+  const consumptionStatus = document.getElementById('adminConsumptionStatus');
+  const consumptionRetry = document.getElementById('adminConsumptionRetry');
+  const invoiceDialog = document.getElementById('adminInvoiceHistoryDialog');
+  const invoiceDialogTitle = document.getElementById('adminInvoiceHistoryTitle');
+  const invoiceDialogOwner = document.getElementById('adminInvoiceHistoryOwner');
+  const invoiceDialogStatus = document.getElementById('adminInvoiceHistoryStatus');
+  const invoiceDialogContent = document.getElementById('adminInvoiceHistoryContent');
+  const invoiceDialogRetry = document.getElementById('adminInvoiceHistoryRetry');
+  const invoiceDialogClose = document.getElementById('adminInvoiceHistoryClose');
+  let latestConsumptionRequest = 0;
+  let latestInvoiceHistoryRequest = 0;
+  let selectedPropertyId = null;
+  let selectedPropertyName = '';
+  let selectedPropertyOwner = '';
+
+  function formatConsumption(value, unit) {
+    return new Intl.NumberFormat('es-AR', { maximumFractionDigits: 3 }).format(value) + ' ' + unit;
+  }
+
+  function renderServiceConsumption(services) {
+    consumptionServices.replaceChildren();
+    if (services.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'admin-overdue-empty';
+      empty.textContent = 'No hay consumos registrados para el año seleccionado.';
+      consumptionServices.appendChild(empty);
+      return;
+    }
+
+    const servicesByUnit = new Map();
+    services.forEach(function (service) {
+      if (!servicesByUnit.has(service.unidad)) servicesByUnit.set(service.unidad, []);
+      servicesByUnit.get(service.unidad).push(service);
+    });
+
+    servicesByUnit.forEach(function (unitServices, unit) {
+      const group = document.createElement('section');
+      group.className = 'admin-consumption-unit-group';
+      const groupTitle = document.createElement('h3');
+      groupTitle.className = 'admin-consumption-unit-heading';
+      groupTitle.textContent = 'Consumos expresados en ' + unit;
+      group.appendChild(groupTitle);
+
+      unitServices.forEach(function (service, serviceIndex) {
+        const card = document.createElement('article');
+        card.className = 'admin-consumption-service';
+        const header = document.createElement('div');
+        header.className = 'admin-consumption-service-header';
+        const titleGroup = document.createElement('div');
+        const serviceRank = document.createElement('span');
+        serviceRank.className = 'admin-consumption-rank';
+        serviceRank.textContent = serviceIndex === 0
+          ? 'Mayor consumo en ' + unit
+          : 'Posición ' + (serviceIndex + 1) + ' en ' + unit;
+        const title = document.createElement('h4');
+        title.textContent = service.nombre;
+        const provider = document.createElement('p');
+        provider.textContent = service.proveedor;
+        titleGroup.append(serviceRank, title, provider);
+        const total = document.createElement('strong');
+        total.className = 'admin-consumption-total';
+        total.textContent = formatConsumption(service.consumo_total, service.unidad);
+        const totalLabel = document.createElement('span');
+        totalLabel.className = 'admin-consumption-total-label';
+        totalLabel.textContent = 'Consumo anual';
+        const totalGroup = document.createElement('div');
+        totalGroup.className = 'admin-consumption-total-group';
+        totalGroup.append(totalLabel, total);
+        header.append(titleGroup, totalGroup);
+
+        const propertyList = document.createElement('ul');
+        propertyList.className = 'admin-consumption-property-list';
+
+        service.inmuebles.forEach(function (property) {
+          const item = document.createElement('li');
+          item.className = 'admin-consumption-property';
+          const identity = document.createElement('div');
+          identity.className = 'admin-consumption-property-identity';
+          const propertyName = document.createElement('strong');
+          propertyName.textContent = property.nombre;
+          const ownerName = document.createElement('span');
+          ownerName.textContent = property.propietario;
+          identity.append(propertyName, ownerName);
+
+          const consumption = document.createElement('div');
+          consumption.className = 'admin-consumption-property-value';
+          const consumptionValue = document.createElement('strong');
+          consumptionValue.textContent = formatConsumption(property.consumo, service.unidad);
+          const invoiceCount = document.createElement('span');
+          invoiceCount.textContent = property.facturas + (property.facturas === 1 ? ' factura' : ' facturas');
+          consumption.append(consumptionValue, invoiceCount);
+
+          const share = service.consumo_total > 0
+            ? Math.max(0, Math.min(100, (property.consumo / service.consumo_total) * 100))
+            : 0;
+          const chart = document.createElement('div');
+          chart.className = 'admin-consumption-share';
+          chart.setAttribute(
+            'role',
+            'img',
+          );
+          chart.setAttribute(
+            'aria-label',
+            property.nombre + ' representa ' + new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
+              .format(share) + '% del consumo anual de ' + service.nombre,
+          );
+          const track = document.createElement('span');
+          track.className = 'admin-consumption-share-track';
+          const fill = document.createElement('span');
+          fill.className = 'admin-consumption-share-fill';
+          fill.style.width = share + '%';
+          track.appendChild(fill);
+          const shareLabel = document.createElement('strong');
+          shareLabel.textContent = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
+            .format(share) + '%';
+          chart.append(track, shareLabel);
+
+          const actionCell = document.createElement('div');
+          actionCell.className = 'admin-consumption-property-action';
+          const historyButton = document.createElement('button');
+          historyButton.type = 'button';
+          historyButton.className = 'admin-history-button';
+          historyButton.textContent = 'Ver facturas';
+          historyButton.dataset.propertyId = String(property.id);
+          historyButton.dataset.propertyName = property.nombre;
+          historyButton.dataset.propertyOwner = property.propietario;
+          actionCell.appendChild(historyButton);
+          item.append(identity, consumption, chart, actionCell);
+          propertyList.appendChild(item);
+        });
+
+        card.append(header, propertyList);
+        group.appendChild(card);
+      });
+
+      consumptionServices.appendChild(group);
+    });
+  }
+
+  async function loadServiceConsumption() {
+    const requestId = ++latestConsumptionRequest;
+    const url = new URL(consumptionDashboard.dataset.consumptionUrl, window.location.origin);
+    url.searchParams.set('year', consumptionYearSelect.value);
+    consumptionDashboard.setAttribute('aria-busy', 'true');
+    consumptionServices.hidden = true;
+    consumptionRetry.hidden = true;
+    consumptionStatus.textContent = 'Cargando consumos del año ' + consumptionYearSelect.value + '…';
+
+    try {
+      const response = await fetch(url.toString(), {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'No se pudo cargar el consumo anual.');
+      if (!Array.isArray(result.services)) throw new Error('La respuesta del informe no es válida.');
+      if (requestId !== latestConsumptionRequest) return;
+
+      renderServiceConsumption(result.services);
+      consumptionServices.hidden = false;
+      consumptionStatus.textContent = result.services.length === 0
+        ? 'No hay consumo registrado en ' + result.year + '.'
+        : 'Consumo anual de ' + result.year + '. Los totales se presentan con la unidad propia de cada servicio.';
+    } catch (error) {
+      if (requestId !== latestConsumptionRequest) return;
+      consumptionStatus.textContent = error instanceof Error
+        ? error.message + ' Revisá tu conexión e intentá nuevamente.'
+        : 'No se pudo cargar el consumo anual. Intentá nuevamente.';
+      consumptionRetry.hidden = false;
+    } finally {
+      if (requestId === latestConsumptionRequest) consumptionDashboard.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function formatPeriod(value) {
+    if (typeof value !== 'string' || value.length < 7) return '—';
+    return value.slice(5, 7) + '/' + value.slice(0, 4);
+  }
+
+  function formatDate(value) {
+    if (typeof value !== 'string' || value.length < 10) return '—';
+    return value.slice(8, 10) + '/' + value.slice(5, 7) + '/' + value.slice(0, 4);
+  }
+
+  function renderInvoiceHistory(history) {
+    invoiceDialogContent.replaceChildren();
+    if (history.invoices.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'admin-overdue-empty';
+      empty.textContent = 'Este inmueble todavía no tiene facturas registradas.';
+      invoiceDialogContent.appendChild(empty);
+      return;
+    }
+
+    const table = document.createElement('table');
+    table.className = 'admin-overdue-table admin-history-table';
+    const tableHead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['Período', 'Servicio', 'Consumo', 'Monto', 'Estado', 'Vencimiento'].forEach(function (label) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      headRow.appendChild(cell);
+    });
+    tableHead.appendChild(headRow);
+    const tableBody = document.createElement('tbody');
+    history.invoices.forEach(function (invoice) {
+      const row = document.createElement('tr');
+      const consumption = invoice.consumo_periodo === null
+        ? 'Sin dato'
+        : formatConsumption(Number(invoice.consumo_periodo), invoice.unidad);
+      [
+        formatPeriod(invoice.periodo_facturacion),
+        invoice.servicio_nombre + ' · ' + invoice.proveedor,
+        consumption,
+        '$ ' + new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          .format(Number(invoice.monto_total)) + ' ARS',
+        invoice.estado_factura,
+        formatDate(invoice.fecha_vencimiento_efectivo),
+      ].forEach(function (value) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      tableBody.appendChild(row);
+    });
+    table.append(tableHead, tableBody);
+    invoiceDialogContent.appendChild(table);
+  }
+
+  async function loadInvoiceHistory() {
+    if (selectedPropertyId === null) return;
+    const requestId = ++latestInvoiceHistoryRequest;
+    const url = new URL(
+      consumptionDashboard.dataset.invoiceHistoryUrl + '/' + encodeURIComponent(selectedPropertyId) + '/facturas',
+      window.location.origin,
+    );
+    invoiceDialogStatus.textContent = 'Cargando facturas…';
+    invoiceDialogContent.hidden = true;
+    invoiceDialogRetry.hidden = true;
+
+    try {
+      const response = await fetch(url.toString(), {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'No se pudo cargar el historial.');
+      if (requestId !== latestInvoiceHistoryRequest) return;
+
+      renderInvoiceHistory(result);
+      invoiceDialogTitle.textContent = 'Facturas · ' + result.property.nombre;
+      invoiceDialogOwner.textContent = 'Propietario: ' + result.property.propietario;
+      invoiceDialogContent.hidden = false;
+      invoiceDialogStatus.textContent = result.invoices.length === 0
+        ? 'No hay facturas registradas para este inmueble.'
+        : result.invoices.length + ' facturas, de la más reciente a la más antigua.';
+    } catch (error) {
+      if (requestId !== latestInvoiceHistoryRequest) return;
+      invoiceDialogStatus.textContent = error instanceof Error
+        ? error.message + ' Intentá nuevamente.'
+        : 'No se pudo cargar el historial. Intentá nuevamente.';
+      invoiceDialogRetry.hidden = false;
+    }
+  }
+
+  consumptionServices.addEventListener('click', function (event) {
+    const button = event.target.closest('.admin-history-button');
+    if (!button) return;
+
+    selectedPropertyId = button.dataset.propertyId;
+    selectedPropertyName = button.dataset.propertyName;
+    selectedPropertyOwner = button.dataset.propertyOwner;
+    invoiceDialogTitle.textContent = 'Facturas · ' + selectedPropertyName;
+    invoiceDialogOwner.textContent = 'Propietario: ' + selectedPropertyOwner;
+    invoiceDialogStatus.textContent = 'Cargando facturas…';
+    invoiceDialogContent.hidden = true;
+    invoiceDialogRetry.hidden = true;
+    invoiceDialog.showModal();
+    loadInvoiceHistory();
+  });
+  consumptionYearSelect.addEventListener('change', loadServiceConsumption);
+  consumptionRetry.addEventListener('click', loadServiceConsumption);
+  invoiceDialogClose.addEventListener('click', function () { invoiceDialog.close(); });
+  invoiceDialogRetry.addEventListener('click', loadInvoiceHistory);
+  invoiceDialog.addEventListener('click', function (event) {
+    if (event.target === invoiceDialog) invoiceDialog.close();
+  });
+  loadServiceConsumption();
 })();

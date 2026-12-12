@@ -43,7 +43,7 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
   <link rel="stylesheet" href="<?= base_url('css/servicios.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/invoice-shell.css') ?>?v=<?= filemtime(FCPATH . 'css/invoice-shell.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/facturas.css') ?>?v=<?= filemtime(FCPATH . 'css/facturas.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
 </head>
 <body>

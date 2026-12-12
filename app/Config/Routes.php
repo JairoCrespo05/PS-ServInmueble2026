@@ -10,7 +10,16 @@ $routes->get('/login', 'Init::login');
 $routes->get('/sing_up', 'Init::singUp');
 
 $routes->get('/home', 'Home::home', ['filter' => 'auth']);
+$routes->get('/home/consumos', 'Home::ownerConsumptionReport', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_OWNER],
+]);
 $routes->get('/admin/dashboard/grafico', 'Home::adminChart', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+$routes->get('/admin/dashboard/consumo', 'Home::adminServiceConsumption', [
+    'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
+]);
+$routes->get('/admin/inmuebles/(:num)/facturas', 'Home::adminPropertyInvoiceHistory/$1', [
     'filter' => ['auth', 'role:' . \App\Models\RolModel::ROLE_ADMINISTRATOR],
 ]);
 $routes->get('/usuarios', 'AdminController::users', [

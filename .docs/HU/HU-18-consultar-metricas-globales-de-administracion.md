@@ -62,6 +62,7 @@ Las cifras deben representar el alcance global y no depender del propietario que
 El sistema debe calcular el porcentaje usando el número de facturas pendientes vencidas como numerador y el número total de facturas pendientes como denominador. Se considera vencida una factura pendiente cuya fecha de segundo vencimiento ya pasó, o cuya fecha de primer vencimiento ya pasó cuando no tiene segundo vencimiento.
 
 El dashboard debe mostrar el porcentaje junto con la cantidad de facturas vencidas y el total de facturas pendientes que se usó en el cálculo, para que el indicador sea interpretable. Cuando no haya facturas pendientes, debe mostrar “Sin datos”.
+El conteo de facturas vencidas mostrado como numerador debe usar la misma condición de vencimiento que el detalle global; el total del detalle debe coincidir con dicho numerador, aunque las filas se presenten paginadas.
 
 ### RF-HU18-04 — Gráfico anual interactivo
 
@@ -91,6 +92,35 @@ El cálculo de vencimiento y días transcurridos debe usar el segundo vencimient
 ### RF-HU18-06 — Estados de pantalla
 
 El dashboard debe informar claramente cuando no haya datos para mostrar, cuando el año seleccionado no tenga altas y cuando no existan facturas pendientes vencidas. Si falla la carga, debe mostrar un error comprensible y permitir reintentar sin presentar cifras parciales como si fueran un resultado completo.
+
+### Complemento solicitado — Consumo anual de servicios
+
+**Estado:** Alcance solicitado por el usuario el 09/12/2026; regla de ordenamiento `[A VALIDAR]`.
+
+### RF-HU18-07 — Consumo anual por servicio e inmueble
+
+El dashboard debe permitir seleccionar un año y consultar el consumo total registrado por servicio, junto con los inmuebles y propietarios aprobados que lo utilizaron. El detalle de cada inmueble debe ofrecer una acción para abrir en un elemento `<dialog>` el historial completo de sus facturas, de todos los períodos y servicios.
+
+El consumo se obtiene de `facturas.consumo_periodo`, agrupado por período de facturación y tipo de servicio; los registros sin consumo numérico no participan de los totales. La interfaz debe mostrar la unidad asociada al servicio y no sumar valores de unidades diferentes.
+
+**[SUPUESTO]** Hasta confirmar una regla de ranking inter-servicio, se agrupan y ordenan los resultados por unidad y consumo dentro de esa unidad. Los registros de servicio conservan su proveedor.
+
+### OQ-HU18-04 — Comparabilidad del consumo entre servicios
+
+¿El orden de “más consumidos” debe compararse solo dentro de una misma unidad, o se requiere una normalización/conversión entre servicios con unidades diferentes?
+
+**Recomendación:** Mantener unidades explícitas y ordenar dentro de cada unidad; no comparar, por ejemplo, kWh con m³.
+**Impacto:** Cambia la interpretación del ranking; la implementación evita sumar unidades distintas y deja el orden aislado para ajustar.
+
+### CP-HU18-07 — Consumo y facturas por inmueble
+
+```gherkin
+Dado un administrador y facturas con consumo de propietarios aprobados e información de unidades diferentes
+Cuando selecciona un año
+Entonces ve el consumo por servicio y unidad, los inmuebles que lo usaron y sus propietarios
+Y puede abrir el historial completo de facturas de cada inmueble
+Y los datos globales solo se entregan a administradores autorizados
+```
 
 ## Requisitos de interfaz y calidad
 
@@ -134,6 +164,7 @@ Dado un conjunto de facturas pendientes que incluye facturas vencidas
 Cuando el sistema calcula el porcentaje de mora
 Entonces divide la cantidad de facturas pendientes vencidas por la cantidad total de facturas pendientes
 Y muestra el porcentaje y ambas cantidades usadas en el cálculo
+Y el total del detalle de vencidas coincide con el numerador del porcentaje
 ```
 
 ### CP-HU18-04 — Selección de año y métrica
@@ -203,7 +234,7 @@ Las decisiones anteriores se confirmaron para implementar esta HU el 25/11/2026.
 
 | Necesidad | Requisito | Criterio |
 |---|---|---|
-| Consultar información administrativa global | RF-HU18-01, RF-HU18-02 | CP-HU18-01, CP-HU18-02 |
-| Conocer el porcentaje y detalle de mora | RF-HU18-03, RF-HU18-05 | CP-HU18-03, CP-HU18-05 |
+| Consultar información administrativa global | RF-HU18-01, RF-HU18-02, RF-HU18-07 | CP-HU18-01, CP-HU18-02, CP-HU18-07 |
+| Conocer el porcentaje y detalle coherente de mora | RF-HU18-03, RF-HU18-05 | CP-HU18-03, CP-HU18-05; `AdminDashboardModel::findGlobalMetrics()` y `findOverdueInvoiceDetails()`; `AdminDashboardMetricsTest::testAdministratorDashboardConsolidatesApprovedOwnerMetricsAndOverdueInvoices` |
 | Comparar altas por año y tipo de registro | RF-HU18-04 | CP-HU18-04 |
 | Entender estados vacíos y fallas | RF-HU18-06 | CP-HU18-06 |

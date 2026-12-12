@@ -50,7 +50,8 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
         $this->db->table('facturas')
             ->where('id', $paidLateInvoiceId)
             ->update(['fecha_pago_realizado' => $today->format('Y-m-d')]);
-        $this->createInvoice($otherOwnerAssociationId, '2025-05-01', 'Pendiente');
+        $otherOwnerInvoiceId = $this->createInvoice($otherOwnerAssociationId, '2025-05-01', 'Pendiente');
+        $this->setDueDates($otherOwnerInvoiceId, $today->modify('+12 days'));
         $pendingOwnerInvoiceId = $this->createInvoice($pendingAssociationId, '2025-06-01', 'Pendiente');
         $this->setDueDates($pendingOwnerInvoiceId, $today->modify('-20 days'));
 
@@ -68,6 +69,11 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
 
         $dashboard = (new AdminDashboardModel())->findOverdueInvoiceDetails();
         $this->assertSame(2, $dashboard['total']);
+        $this->assertSame($metrics['invoices_overdue'], $dashboard['total']);
+        $this->assertSame(
+            ($metrics['invoices_overdue'] / $metrics['invoices_pending']) * 100,
+            $metrics['overdue_percentage']
+        );
         $this->assertSame(
             [$inactivePropertyInvoiceId, $overdueInvoiceId],
             array_map(static fn (array $invoice): int => (int) $invoice['factura_id'], $dashboard['items'])
@@ -84,10 +90,21 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
         $home->assertSee('Dashboard de administración');
         $home->assertSee('Propietarios aprobados');
         $home->assertSee('Facturas pendientes vencidas');
+        $home->assertSee('2 vencidas de');
+        $home->assertSee('4 pendientes');
         $home->assertSee('Casa baja dashboard');
         $home->assertSee('Ana Propietaria');
         $home->assertSee('Servicios asociados');
         $home->assertSee('Tipos de servicio del catálogo');
+        $home->assertSee('Consumo anual de servicios');
+        $home->assertSee('invoice-mora-chart');
+        $home->assertSee('groups');
+        $home->assertSee('adminInvoiceHistoryDialog');
+        $this->assertStringContainsString('tabindex="0"', $home->response()->getBody());
+        $this->assertStringContainsString(
+            'title="Vencidas&#x3A;&#x20;2',
+            $home->response()->getBody()
+        );
     }
 
     public function testChartReturnsMonthlyCountsForApprovedOwnersAssociationsAndCatalogTypes(): void
@@ -135,6 +152,77 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
         $home->assertStatus(200);
         $home->assertSee('Sin datos');
         $home->assertSee('No hay facturas pendientes vencidas.');
+    }
+
+    public function testAdministratorCanViewAnnualServiceConsumptionAndPropertyInvoiceHistory(): void
+    {
+        $adminId = $this->createUser('consumption-admin@example.test', 'Admin', 'Consumo', RolModel::ROLE_ADMINISTRATOR);
+        $ownerId = $this->createUser('consumption-owner@example.test', 'Ana', 'Consumo', RolModel::ROLE_OWNER);
+        $otherOwnerId = $this->createUser('consumption-other@example.test', 'Beto', 'Consumo', RolModel::ROLE_OWNER);
+        $pendingOwnerId = $this->createUser('consumption-pending@example.test', 'Pendiente', 'Consumo');
+
+        $ownerAssociation = $this->createAssociation($ownerId, 'Casa Ana', 'Agua', 'Aguas SA', '2025-01-01 10:00:00');
+        $otherAssociation = $this->createAssociation($otherOwnerId, 'Casa Beto', 'Agua', 'Aguas SA', '2025-01-01 10:00:00');
+        $pendingAssociation = $this->createAssociation($pendingOwnerId, 'Casa pendiente', 'Agua', 'Aguas SA', '2025-01-01 10:00:00');
+        $serviceId = (int) $this->db->table('inmueble_servicios')
+            ->select('servicio_id')
+            ->where('id', $ownerAssociation)
+            ->get()
+            ->getRow()
+            ->servicio_id;
+        $this->db->table('inmueble_servicios')
+            ->where('id', $otherAssociation)
+            ->update(['servicio_id' => $serviceId]);
+        $this->db->table('inmueble_servicios')
+            ->where('id', $pendingAssociation)
+            ->update(['servicio_id' => $serviceId]);
+
+        $ownerInvoiceId = $this->createInvoice($ownerAssociation, '2025-02-01', 'Pendiente');
+        $this->db->table('facturas')->where('id', $ownerInvoiceId)->update(['consumo_periodo' => '12.500']);
+        $ownerPreviousInvoiceId = $this->createInvoice($ownerAssociation, '2024-12-01', 'Pagada');
+        $this->db->table('facturas')->where('id', $ownerPreviousInvoiceId)->update(['consumo_periodo' => '5.000']);
+        $otherInvoiceId = $this->createInvoice($otherAssociation, '2025-03-01', 'Pagada');
+        $this->db->table('facturas')->where('id', $otherInvoiceId)->update(['consumo_periodo' => '7.500']);
+        $pendingInvoiceId = $this->createInvoice($pendingAssociation, '2025-04-01', 'Pendiente');
+        $this->db->table('facturas')->where('id', $pendingInvoiceId)->update(['consumo_periodo' => '100.000']);
+
+        $dashboard = new AdminDashboardModel();
+        $serviceMetrics = $dashboard->findServiceConsumptionByYear(2025);
+        $this->assertCount(1, $serviceMetrics);
+        $this->assertSame(20.0, $serviceMetrics[0]['consumo_total']);
+        $this->assertCount(2, $serviceMetrics[0]['inmuebles']);
+        $this->assertSame(['Ana Consumo', 'Beto Consumo'], array_column($serviceMetrics[0]['inmuebles'], 'propietario'));
+        $this->assertContains(2025, $dashboard->findAvailableConsumptionYears());
+
+        $ownerPropertyId = $this->propertyId($ownerAssociation);
+        $history = $dashboard->findPropertyInvoiceHistory($ownerPropertyId);
+        $this->assertSame('Casa Ana', $history['property']['nombre']);
+        $this->assertSame('Ana Consumo', $history['property']['propietario']);
+        $this->assertCount(2, $history['invoices']);
+
+        $adminResponse = $this->withSession(['user_id' => $adminId])
+            ->get('admin/dashboard/consumo?year=2025');
+        $adminResponse->assertStatus(200);
+        $adminResponseData = json_decode($adminResponse->response()->getBody(), true);
+        $this->assertEquals(20.0, $adminResponseData['services'][0]['consumo_total']);
+
+        $ownerResponse = $this->withSession(['user_id' => $ownerId])
+            ->get('admin/dashboard/consumo?year=2025');
+        $ownerResponse->assertStatus(403);
+
+        $historyResponse = $this->withSession(['user_id' => $adminId])
+            ->get('admin/inmuebles/' . $ownerPropertyId . '/facturas');
+        $historyResponse->assertStatus(200);
+        $historyResponseData = json_decode($historyResponse->response()->getBody(), true);
+        $this->assertCount(2, $historyResponseData['invoices']);
+
+        $ownerHistoryResponse = $this->withSession(['user_id' => $ownerId])
+            ->get('admin/inmuebles/' . $ownerPropertyId . '/facturas');
+        $ownerHistoryResponse->assertStatus(403);
+
+        $notFoundHistory = $this->withSession(['user_id' => $adminId])
+            ->get('admin/inmuebles/999999/facturas');
+        $notFoundHistory->assertStatus(404);
     }
 
     private function createUser(

@@ -16,7 +16,7 @@ $value = static fn (string $field): string => (string) ($formData[$field] ?? '')
   <link rel="stylesheet" href="<?= base_url('css/servicios.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/invoice-shell.css') ?>?v=<?= filemtime(FCPATH . 'css/invoice-shell.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/facturas.css') ?>?v=<?= filemtime(FCPATH . 'css/facturas.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
 </head>
 <body>

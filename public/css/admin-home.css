@@ -1,5 +1,5 @@
 /* =====================================================================
-   admin-home.css  (solo CSS, sin cambios de HTML)
+   admin-home.css  (estilos del dashboard de administración)
    Cargar DESPUÉS de home.css. Reemplaza visualmente los bloques admin
    de home.css (.admin-shortcut*, .admin-summary-*) para que coincidan
    con el Catálogo de tipos de servicios.
@@ -18,6 +18,13 @@
   flex-direction: column;
   gap: 26px;
 }
+
+.content-area:has(.admin-shortcuts) > * { order: 5; }
+.content-area:has(.admin-shortcuts) > .page-header { order: 0; }
+.content-area:has(.admin-shortcuts) > .admin-metric-grid { order: 1; }
+.content-area:has(.admin-shortcuts) > #adminServiceConsumption { order: 2; }
+.content-area:has(.admin-shortcuts) > .admin-annual-chart { order: 3; }
+.content-area:has(.admin-shortcuts) > #overdue-invoices { order: 4; }
 
 /* ---------- Encabezado ---------- */
 .content-area:has(.admin-shortcuts) .page-header { margin: 0; }
@@ -423,40 +430,182 @@
 }
 
 .content-area .admin-metric-card {
-  display: flex;
-  min-height: 142px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  position: relative;
+  display: grid;
+  min-height: 164px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: center;
+  align-items: center;
+  column-gap: 13px;
+  row-gap: 5px;
+  border-top: 4px solid var(--metric-accent);
   padding: 18px;
+  background: linear-gradient(145deg, #fff 58%, var(--metric-wash));
+  animation: admin-metric-enter .46s cubic-bezier(.2, .7, .25, 1) backwards;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.content-area .admin-metric-card:nth-child(2) { animation-delay: 60ms; }
+.content-area .admin-metric-card:nth-child(3) { animation-delay: 120ms; }
+.content-area .admin-metric-card:nth-child(4) { animation-delay: 180ms; }
+.content-area .admin-metric-card:nth-child(5) { animation-delay: 240ms; }
+
+.content-area .admin-metric-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgb(16 42 67 / 10%);
+}
+
+.admin-metric-card-owners {
+  --metric-accent: #356fd1;
+  --metric-wash: #edf4ff;
+  --metric-icon-bg: #e3edff;
+}
+
+.admin-metric-card-properties {
+  --metric-accent: #008a84;
+  --metric-wash: #e9f8f6;
+  --metric-icon-bg: #d7f1ee;
+}
+
+.admin-metric-card-services {
+  --metric-accent: #7952bd;
+  --metric-wash: #f3effb;
+  --metric-icon-bg: #ebe3fa;
+}
+
+.admin-metric-card-invoices {
+  --metric-accent: #bd7800;
+  --metric-wash: #fff7e8;
+  --metric-icon-bg: #ffedc7;
+}
+
+.content-area .admin-metric-card .admin-metric-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--metric-icon-bg);
+  color: var(--metric-accent);
+  font-size: 25px;
+}
+
+.content-area .admin-metric-card-danger:hover {
+  box-shadow: 0 10px 22px rgb(180 35 24 / 14%);
 }
 
 .admin-metric-label {
+  grid-column: 2;
+  grid-row: 1;
   color: var(--ah-muted);
   font-size: 12px;
   font-weight: 600;
 }
 
 .admin-metric-card > strong {
-  color: var(--ah-navy);
-  font: 700 28px / 1.15 Manrope, sans-serif;
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--metric-accent, var(--ah-navy));
+  font: 800 34px / 1.05 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-metric-note {
+  grid-column: 1 / -1;
+  grid-row: 3;
   color: var(--ah-muted);
   font-size: 12px;
   line-height: 1.45;
 }
 
 .admin-metric-card-danger {
+  --metric-accent: #c62828;
+  --metric-wash: #fff0ef;
+  --metric-icon-bg: #fde3e1;
   border-color: #fecaca !important;
-  background: #fffafa !important;
+  border-top-color: var(--metric-accent) !important;
+  background: linear-gradient(145deg, #fff 55%, #fff0ef) !important;
 }
 
-.admin-metric-card-danger > strong { color: #b42318; }
+.admin-metric-card-danger .admin-metric-heading {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-metric-card-danger .admin-metric-heading .admin-metric-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  grid-column: auto;
+  grid-row: auto;
+  font-size: 20px;
+}
+
+.admin-metric-card-danger .admin-metric-label {
+  grid-column: auto;
+  grid-row: auto;
+  color: #a61b1b;
+}
+
+.content-area .admin-metric-card-overdue {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  min-height: 200px;
+  gap: 8px;
+}
+
+.admin-mora-visual {
+  display: flex;
+  min-width: 0;
+  min-height: 78px;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-metric-card-overdue .invoice-mora-chart {
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
+  margin-inline: auto;
+  cursor: help;
+  --invoice-mora-progress: var(--mora-porcentaje);
+}
+
+.admin-metric-card-overdue .invoice-mora-chart::before { inset: 9px; }
+.admin-metric-card-overdue .invoice-mora-chart > span { font-size: 14px; }
+
+.admin-metric-card-overdue .invoice-mora-chart:focus-visible {
+  outline: 3px solid rgb(198 40 40 / 28%);
+  outline-offset: 4px;
+}
+
+.admin-metric-card-overdue .admin-metric-note {
+  grid-column: auto;
+  grid-row: auto;
+  color: #8d2924;
+  font-weight: 600;
+}
+
+.admin-metric-card-overdue .invoice-mora-chart.is-empty {
+  background: conic-gradient(#cbd5df 0 100%);
+  animation: none;
+}
+
+.admin-metric-card-overdue .invoice-mora-chart.is-empty > span {
+  color: var(--ah-muted);
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+}
 
 .content-area .admin-dashboard-card {
   overflow: hidden;
+  animation: admin-metric-enter .48s .18s cubic-bezier(.2, .7, .25, 1) backwards;
 }
 
 .admin-dashboard-card-header {
@@ -524,6 +673,19 @@
   font-size: 13px;
 }
 
+#adminDashboardChart[aria-busy="true"] .admin-chart-status::before {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 2px solid #dce8f0;
+  border-top-color: var(--ah-blue);
+  border-radius: 50%;
+  animation: admin-chart-spin .7s linear infinite;
+  content: "";
+  vertical-align: -2px;
+}
+
 .admin-chart-months {
   display: grid;
   min-width: 720px;
@@ -560,7 +722,20 @@
   min-height: 0;
   border-radius: 6px 6px 0 0;
   background: linear-gradient(180deg, #75a9cc, #2d628e);
-  transition: height .2s ease;
+  transform-origin: center bottom;
+  transition: height .2s ease, filter .18s ease;
+}
+
+.admin-chart-months.is-animating .admin-chart-bar {
+  animation: admin-chart-bar-rise .68s cubic-bezier(.2, .7, .25, 1) var(--chart-delay, 0ms) backwards;
+}
+
+.admin-chart-month:hover .admin-chart-bar {
+  filter: brightness(1.14);
+}
+
+.admin-chart-month:hover .admin-chart-value {
+  color: var(--ah-blue);
 }
 
 .admin-chart-month-label {
@@ -662,4 +837,406 @@
   .admin-chart-controls label { flex: 1 1 150px; }
   .admin-monthly-chart { padding: 0 16px 16px; }
   .admin-overdue-pagination { justify-content: center; padding: 12px; }
+}
+
+@keyframes admin-metric-enter {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes admin-chart-bar-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes admin-chart-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-area .admin-metric-card,
+  .content-area .admin-dashboard-card,
+  .admin-chart-bar,
+  .admin-chart-months.is-animating .admin-chart-bar,
+  #adminDashboardChart[aria-busy="true"] .admin-chart-status::before {
+    animation: none;
+  }
+
+  .content-area .admin-metric-card {
+    transition: none;
+  }
+
+  .admin-chart-bar {
+    transition: none;
+  }
+
+  .content-area .admin-metric-card:hover {
+    transform: none;
+  }
+}
+
+.admin-consumption-dashboard {
+  border-color: #b7d5ec !important;
+  background:
+    radial-gradient(ellipse at 90% 0, rgb(117 169 204 / 14%), transparent 42%),
+    #fff !important;
+  box-shadow: 0 12px 30px rgb(16 42 67 / 10%), 0 0 0 1px rgb(117 169 204 / 12%);
+}
+
+.admin-consumption-dashboard .admin-dashboard-card-header {
+  align-items: center;
+  border-bottom: 1px solid #dce8f0;
+  padding: 22px 24px;
+  background: linear-gradient(105deg, #f1f7fc, #fff 70%);
+}
+
+.admin-consumption-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.admin-consumption-heading h2 {
+  margin-bottom: 4px;
+  font-size: 21px;
+}
+
+.admin-consumption-heading p { max-width: 720px; }
+
+.admin-feature-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 16px;
+  background: #dcecf8;
+  color: #245b86;
+  font-size: 29px;
+}
+
+.admin-consumption-eyebrow {
+  display: inline-flex;
+  margin-bottom: 4px;
+  color: #245b86;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.admin-consumption-dashboard .admin-chart-controls {
+  min-width: 170px;
+  border: 1px solid #d7e6f1;
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: #fff;
+}
+
+.admin-consumption-dashboard .admin-chart-controls select {
+  min-height: 38px;
+  border-color: #d7e6f1;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-consumption-dashboard[aria-busy="true"] #adminConsumptionStatus::before {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 2px solid #dce8f0;
+  border-top-color: var(--ah-blue);
+  border-radius: 50%;
+  animation: admin-chart-spin .7s linear infinite;
+  content: "";
+  vertical-align: -2px;
+}
+
+.admin-consumption-dashboard .admin-chart-controls {
+  display: grid;
+  min-width: 150px;
+  gap: 5px;
+  color: var(--ah-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-consumption-dashboard .admin-chart-controls select { width: 100%; }
+
+.admin-consumption-services {
+  display: grid;
+  gap: 20px;
+  padding: 18px 24px 24px;
+}
+
+.admin-consumption-unit-group {
+  display: grid;
+  gap: 11px;
+}
+
+.admin-consumption-unit-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #334e68;
+  font: 800 13px Inter, sans-serif;
+}
+
+.admin-consumption-unit-heading::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2d628e;
+  content: "";
+}
+
+.admin-consumption-service {
+  overflow: hidden;
+  border: 1px solid #dce7ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(16 42 67 / 5%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.admin-consumption-service:hover {
+  transform: translateY(-2px);
+  border-color: #a7c7df;
+  box-shadow: 0 10px 24px rgb(16 42 67 / 10%);
+}
+
+.admin-consumption-service-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-left: 5px solid #2d628e;
+  padding: 17px 19px;
+  background: linear-gradient(100deg, #f3f8fc, #fff 75%);
+}
+
+.admin-consumption-rank {
+  display: inline-flex;
+  margin-bottom: 5px;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #e6f1f8;
+  color: #245b86;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.admin-consumption-service-header h4 {
+  margin: 0;
+  color: var(--ah-navy);
+  font: 800 18px / 1.3 Manrope, sans-serif;
+}
+
+.admin-consumption-service-header p {
+  margin: 3px 0 0;
+  color: var(--ah-muted);
+  font-size: 12px;
+}
+
+.admin-consumption-total-group {
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  border: 1px solid #cfe0ed;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #f3f8fc;
+  text-align: right;
+}
+
+.admin-consumption-total-label {
+  color: #486581;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-consumption-total {
+  color: #174b70;
+  font: 800 25px / 1.15 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-consumption-property-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 18px;
+  list-style: none;
+}
+
+.admin-consumption-property {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, .75fr) minmax(220px, 1.15fr) auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid #edf2f6;
+  padding: 14px 2px;
+}
+
+.admin-consumption-property-identity,
+.admin-consumption-property-value {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-consumption-property-identity strong {
+  color: #243b53;
+  font-size: 13px;
+}
+
+.admin-consumption-property-identity span,
+.admin-consumption-property-value span {
+  color: var(--ah-muted);
+  font-size: 11px;
+}
+
+.admin-consumption-property-value strong {
+  color: #245b86;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-consumption-share {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 48px;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-consumption-share-track {
+  overflow: hidden;
+  height: 11px;
+  border-radius: 999px;
+  background: #e7eef4;
+}
+
+.admin-consumption-share-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #75a9cc, #245b86);
+  transition: width .45s ease;
+}
+
+.admin-consumption-share > strong {
+  color: #486581;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-consumption-property-action { justify-self: end; }
+
+.admin-history-button,
+.admin-dialog-close {
+  min-height: 36px;
+  border: 1px solid #cbd9e4;
+  border-radius: 7px;
+  padding: 0 11px;
+  background: #fff;
+  color: var(--ah-blue);
+  font: 600 12px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.admin-history-button:hover,
+.admin-dialog-close:hover { background: #eef5fa; }
+
+.admin-history-button:focus-visible,
+.admin-dialog-close:focus-visible {
+  outline: 2px solid var(--ah-blue);
+  outline-offset: 2px;
+}
+
+.admin-invoice-history-dialog {
+  width: min(1050px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(85vh, 760px);
+  border: 1px solid var(--ah-line);
+  border-radius: 14px;
+  padding: 0;
+  color: var(--ah-body);
+  box-shadow: 0 20px 60px rgb(16 42 67 / 24%);
+}
+
+.admin-invoice-history-dialog::backdrop { background: rgb(16 42 67 / 55%); }
+
+.admin-invoice-history-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--ah-line);
+  padding: 18px 20px;
+  background: #fff;
+}
+
+.admin-invoice-history-header h2 {
+  margin: 0;
+  color: var(--ah-navy);
+  font: 700 19px / 1.3 Manrope, sans-serif;
+}
+
+.admin-invoice-history-owner {
+  margin: 0 0 4px;
+  color: var(--ah-muted);
+  font-size: 12px;
+}
+
+#adminInvoiceHistoryStatus {
+  margin: 0;
+  padding: 14px 20px 0;
+  color: var(--ah-muted);
+  font-size: 13px;
+}
+
+#adminInvoiceHistoryContent {
+  max-height: 58vh;
+  margin: 12px 20px 20px;
+}
+
+.admin-history-table { min-width: 820px; }
+#adminInvoiceHistoryRetry { margin: 0 20px 20px; }
+
+@media (max-width: 760px) {
+  .admin-consumption-services { padding: 0 12px 14px; }
+  .admin-consumption-service-header { align-items: flex-start; }
+  .admin-consumption-dashboard .admin-dashboard-card-header { padding: 16px; }
+  .admin-consumption-heading { align-items: flex-start; }
+  .admin-feature-icon { width: 42px; height: 42px; flex-basis: 42px; font-size: 24px; }
+  .admin-consumption-total-group { min-width: 0; text-align: left; }
+  .admin-consumption-property {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 14px;
+  }
+  .admin-consumption-property-identity { grid-column: 1; }
+  .admin-consumption-property-value { grid-column: 1; }
+  .admin-consumption-share { grid-column: 1; }
+  .admin-consumption-property-action { grid-column: 2; grid-row: 1 / span 3; }
+  .admin-invoice-history-header { align-items: flex-start; padding: 14px; }
+  #adminInvoiceHistoryStatus { padding-inline: 14px; }
+  #adminInvoiceHistoryContent { margin-inline: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-consumption-service,
+  .admin-consumption-share-fill {
+    transition: none;
+  }
+
+  .admin-consumption-dashboard[aria-busy="true"] #adminConsumptionStatus::before {
+    animation: none;
+  }
 }

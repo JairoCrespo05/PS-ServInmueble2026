@@ -16,7 +16,10 @@ foreach ($recentInvoices ?? [] as $invoice) {
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/admin-home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/admin-home.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <?php if ($isAdministrator): ?>
+    <link rel="stylesheet" href="<?= base_url('css/facturas.css') ?>?v=<?= filemtime(FCPATH . 'css/facturas.css') ?>">
+  <?php endif ?>
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/support-modal.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
@@ -102,15 +105,20 @@ foreach ($recentInvoices ?? [] as $invoice) {
         $adminOverdueItems = $adminOverdueInvoices['items'];
         $adminOverduePage = $adminOverdueInvoices['page'];
         $adminOverduePageCount = $adminOverdueInvoices['page_count'];
+        $adminOverdueCount = (int) $adminMetrics['invoices_overdue'];
+        $adminPendingCount = (int) $adminMetrics['invoices_pending'];
+        $adminPendingOnTimeCount = $adminPendingCount - $adminOverdueCount;
         ?>
 
         <section class="admin-metric-grid" aria-label="Indicadores globales del sistema">
-          <article class="admin-metric-card">
+          <article class="admin-metric-card admin-metric-card-owners">
+            <span class="admin-metric-icon material-symbol" aria-hidden="true">groups</span>
             <span class="admin-metric-label">Propietarios aprobados</span>
             <strong id="adminOwnerCount"><?= esc((string) $adminMetrics['owners']) ?></strong>
             <span class="admin-metric-note">Cuentas con rol Propietario</span>
           </article>
-          <article class="admin-metric-card">
+          <article class="admin-metric-card admin-metric-card-properties">
+            <span class="admin-metric-icon material-symbol" aria-hidden="true">apartment</span>
             <span class="admin-metric-label">Inmuebles</span>
             <strong id="adminPropertyCount"><?= esc((string) ($adminMetrics['properties_active'] + $adminMetrics['properties_inactive'])) ?></strong>
             <span class="admin-metric-note">
@@ -118,7 +126,8 @@ foreach ($recentInvoices ?? [] as $invoice) {
               <?= esc((string) $adminMetrics['properties_inactive']) ?> inactivos
             </span>
           </article>
-          <article class="admin-metric-card">
+          <article class="admin-metric-card admin-metric-card-services">
+            <span class="admin-metric-icon material-symbol" aria-hidden="true">electrical_services</span>
             <span class="admin-metric-label">Servicios asociados</span>
             <strong id="adminAssociationCount"><?= esc((string) ($adminMetrics['associations_active'] + $adminMetrics['associations_inactive'])) ?></strong>
             <span class="admin-metric-note">
@@ -126,7 +135,8 @@ foreach ($recentInvoices ?? [] as $invoice) {
               <?= esc((string) $adminMetrics['associations_inactive']) ?> inactivos
             </span>
           </article>
-          <article class="admin-metric-card">
+          <article class="admin-metric-card admin-metric-card-invoices">
+            <span class="admin-metric-icon material-symbol" aria-hidden="true">receipt_long</span>
             <span class="admin-metric-label">Facturas</span>
             <strong id="adminInvoiceCount"><?= esc((string) ($adminMetrics['invoices_pending'] + $adminMetrics['invoices_paid'])) ?></strong>
             <span class="admin-metric-note">
@@ -134,21 +144,85 @@ foreach ($recentInvoices ?? [] as $invoice) {
               <?= esc((string) $adminMetrics['invoices_paid']) ?> pagadas
             </span>
           </article>
-          <article class="admin-metric-card admin-metric-card-danger">
-            <span class="admin-metric-label">Mora</span>
-            <strong id="adminOverduePercentage">
-              <?= $adminMetrics['overdue_percentage'] === null
-                  ? 'Sin datos'
-                  : esc(number_format($adminMetrics['overdue_percentage'], 1, ',', '.') . '%') ?>
-            </strong>
+          <article class="admin-metric-card admin-metric-card-danger admin-metric-card-overdue">
+            <div class="admin-metric-heading">
+              <span class="admin-metric-icon material-symbol" aria-hidden="true">warning</span>
+              <span class="admin-metric-label">Mora pendiente</span>
+            </div>
+            <?php $overdueRate = $adminMetrics['overdue_percentage'] ?? 0; ?>
+            <div class="admin-mora-visual">
+              <div
+                class="invoice-mora-chart<?= $adminMetrics['overdue_percentage'] === null ? ' is-empty' : '' ?>"
+                role="img"
+                tabindex="0"
+                aria-label="<?= esc(
+                    ($adminMetrics['overdue_percentage'] === null
+                        ? 'Sin datos para calcular la mora. '
+                        : number_format($overdueRate, 1, ',', '.') . '% de las facturas pendientes están vencidas. ')
+                    . 'Vencidas: ' . number_format($adminOverdueCount, 0, ',', '.')
+                    . '. Al día: ' . number_format($adminPendingOnTimeCount, 0, ',', '.')
+                    . '. Total pendientes: ' . number_format($adminPendingCount, 0, ',', '.'),
+                    'attr'
+                ) ?>"
+                title="<?= esc(
+                    'Vencidas: ' . number_format($adminOverdueCount, 0, ',', '.')
+                    . ' | Al día: ' . number_format($adminPendingOnTimeCount, 0, ',', '.')
+                    . ' | Total pendientes: ' . number_format($adminPendingCount, 0, ',', '.'),
+                    'attr'
+                ) ?>"
+                style="--mora-porcentaje: <?= esc((string) $overdueRate, 'attr') ?>%"
+              >
+                <span><?= $adminMetrics['overdue_percentage'] === null
+                    ? 'Sin datos'
+                    : esc(number_format($overdueRate, 1, ',', '.') . '%') ?></span>
+              </div>
+            </div>
             <span class="admin-metric-note">
-              <?= esc((string) $adminMetrics['invoices_overdue']) ?> de
-              <?= esc((string) $adminMetrics['invoices_pending']) ?> facturas pendientes vencidas
+              <?php if ($adminMetrics['overdue_percentage'] === null): ?>
+                Sin facturas pendientes para calcular la mora
+              <?php else: ?>
+                <?= esc((string) $adminMetrics['invoices_overdue']) ?> vencidas de
+                <?= esc((string) $adminMetrics['invoices_pending']) ?> pendientes
+              <?php endif ?>
             </span>
           </article>
         </section>
 
-        <section class="admin-dashboard-card" aria-labelledby="adminAnnualChartTitle">
+        <section
+          class="admin-dashboard-card admin-consumption-dashboard"
+          aria-labelledby="adminConsumptionTitle"
+          id="adminServiceConsumption"
+          data-consumption-url="<?= esc(site_url('admin/dashboard/consumo'), 'attr') ?>"
+          data-invoice-history-url="<?= esc(site_url('admin/inmuebles'), 'attr') ?>"
+        >
+          <div class="admin-dashboard-card-header">
+            <div class="admin-consumption-heading">
+              <span class="admin-feature-icon material-symbol" aria-hidden="true">monitoring</span>
+              <div>
+                <span class="admin-consumption-eyebrow">Indicador prioritario · <?= esc((string) $adminConsumptionYear) ?></span>
+                <h2 id="adminConsumptionTitle">Consumo anual de servicios</h2>
+                <p>Identificá de un vistazo qué servicios registran mayor consumo y dónde se concentra.</p>
+              </div>
+            </div>
+            <label class="admin-chart-controls">
+              <span>Consultar año</span>
+              <select id="adminConsumptionYear">
+                <?php foreach ($adminConsumptionYears as $year): ?>
+                  <option value="<?= esc((string) $year, 'attr') ?>"<?= $year === $adminConsumptionYear ? ' selected' : '' ?>>
+                    <?= esc((string) $year) ?>
+                  </option>
+                <?php endforeach ?>
+              </select>
+            </label>
+          </div>
+          <p id="adminConsumptionStatus" class="admin-chart-status admin-consumption-status" role="status" aria-live="polite">
+            Cargando consumos del año <?= esc((string) $adminConsumptionYear) ?>…
+          </p>
+          <div id="adminConsumptionServices" class="admin-consumption-services"></div>
+          <button type="button" class="admin-chart-retry" id="adminConsumptionRetry" hidden>Reintentar</button>
+        </section>
+
+        <section class="admin-dashboard-card admin-annual-chart" aria-labelledby="adminAnnualChartTitle">
           <div class="admin-dashboard-card-header">
             <div>
               <h2 id="adminAnnualChartTitle">Altas mensuales</h2>
@@ -186,7 +260,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
                   ? 'No hay altas de inmuebles para ' . esc((string) $adminChartYear) . '.'
                   : 'Altas mensuales de inmuebles durante ' . esc((string) $adminChartYear) . '.' ?>
             </p>
-            <ol id="adminChartMonths" class="admin-chart-months" aria-label="Altas por mes">
+            <ol id="adminChartMonths" class="admin-chart-months is-animating" aria-label="Altas por mes">
               <?php foreach ($adminMonthLabels as $index => $monthLabel): ?>
                 <?php
                 $chartValue = $adminChartValues[$index];
@@ -196,7 +270,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
                 ?>
                 <li class="admin-chart-month" aria-label="<?= esc($monthLabel . ': ' . $chartValue . ' altas', 'attr') ?>">
                   <strong class="admin-chart-value"><?= esc((string) $chartValue) ?></strong>
-                  <span class="admin-chart-bar" aria-hidden="true" style="height: <?= esc((string) $barHeight, 'attr') ?>px"></span>
+                  <span class="admin-chart-bar" aria-hidden="true" style="--chart-delay: <?= esc((string) ($index * 35), 'attr') ?>ms; height: <?= esc((string) $barHeight, 'attr') ?>px"></span>
                   <span class="admin-chart-month-label"><?= esc($monthLabel) ?></span>
                 </li>
               <?php endforeach ?>
@@ -260,6 +334,24 @@ foreach ($recentInvoices ?? [] as $invoice) {
             </nav>
           <?php endif ?>
         </section>
+
+        <dialog
+          id="adminInvoiceHistoryDialog"
+          class="admin-invoice-history-dialog"
+          aria-labelledby="adminInvoiceHistoryTitle"
+          aria-describedby="adminInvoiceHistoryStatus"
+        >
+          <div class="admin-invoice-history-header">
+            <div>
+              <p class="admin-invoice-history-owner" id="adminInvoiceHistoryOwner"></p>
+              <h2 id="adminInvoiceHistoryTitle">Historial de facturas</h2>
+            </div>
+            <button type="button" id="adminInvoiceHistoryClose" class="admin-dialog-close">Cerrar</button>
+          </div>
+          <p id="adminInvoiceHistoryStatus" role="status" aria-live="polite"></p>
+          <div id="adminInvoiceHistoryContent" class="admin-overdue-table-wrapper" hidden></div>
+          <button type="button" id="adminInvoiceHistoryRetry" class="admin-chart-retry" hidden>Reintentar</button>
+        </dialog>
 
 
         <section class="admin-shortcuts" aria-label="Funciones administrativas">
@@ -816,6 +908,60 @@ foreach ($recentInvoices ?? [] as $invoice) {
 
       </section>
 
+      <section
+        id="ownerConsumptionReport"
+        class="owner-consumption-report"
+        aria-labelledby="ownerConsumptionReportTitle"
+        data-report-url="<?= esc(site_url('home/consumos'), 'attr') ?>"
+      >
+        <div class="owner-consumption-report-header">
+          <div>
+            <p class="consumption-report-eyebrow">Análisis anual</p>
+            <h2 id="ownerConsumptionReportTitle">Consumo anual por inmueble</h2>
+            <p>Elegí un inmueble para consultar el consumo anual y mensual de cada servicio que utilizó.</p>
+          </div>
+          <div class="owner-consumption-report-filters">
+            <div class="consumption-report-filter">
+              <label for="consumptionProperty">Inmueble</label>
+              <select id="consumptionProperty" disabled>
+                <option value="">Cargando inmuebles…</option>
+              </select>
+            </div>
+            <div class="consumption-report-filter">
+              <label for="consumptionCurrentYear">Año a analizar</label>
+              <select id="consumptionCurrentYear" disabled>
+                <option value="">Cargando años…</option>
+              </select>
+            </div>
+            <div class="consumption-report-filter">
+              <label for="consumptionComparisonYear">Comparar con</label>
+              <select id="consumptionComparisonYear" disabled>
+                <option value="">Cargando años…</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <p id="consumptionReportStatus" class="consumption-report-status" role="status" aria-live="polite">
+          Cargando el informe de consumo…
+        </p>
+        <p id="consumptionReportEmpty" class="consumption-report-empty" hidden></p>
+        <a
+          id="consumptionReportEmptyAction"
+          class="consumption-report-empty-action"
+          href="<?= esc(site_url('servicios/asociaciones'), 'attr') ?>"
+          hidden
+        >Asociar un servicio</a>
+        <div id="consumptionReportContent" class="consumption-report-services" hidden></div>
+        <p class="consumption-report-note">
+          Los períodos sin consumo registrado aparecen como “Sin datos”; no se interpretan como cero.
+          La comparación suma los consumos de las facturas por período de facturación y conserva la unidad
+          de cada servicio.
+        </p>
+        <button type="button" id="consumptionReportRetry" class="consumption-report-retry" hidden>
+          Reintentar
+        </button>
+      </section>
+
       <?php endif ?>
 
     </main>
@@ -837,6 +983,8 @@ foreach ($recentInvoices ?? [] as $invoice) {
   <script src="<?= base_url('js/home.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/home.js') ?>"></script>
   <?php if ($isAdministrator): ?>
     <script src="<?= base_url('js/admin-dashboard.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/admin-dashboard.js') ?>"></script>
+  <?php else: ?>
+    <script src="<?= base_url('js/owner-consumption-report.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/owner-consumption-report.js') ?>"></script>
   <?php endif ?>
   <script src="<?= base_url('js/support-modal.js') ?>"></script>
 </body>

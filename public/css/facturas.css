@@ -1,10 +1,16 @@
+@property --invoice-mora-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 .topbar .user-profile {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 10px;
   padding-left: 12px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--line, #e2e8f0);
 }
 
 .topbar .user-avatar {
@@ -14,9 +20,9 @@
   flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--line);
+  border: 2px solid var(--line, #e2e8f0);
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--navy, #102a43);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -36,13 +42,13 @@
 }
 
 .topbar .user-name {
-  color: var(--navy);
+  color: var(--navy, #102a43);
   font-size: 12px;
   font-weight: 700;
 }
 
 .topbar .user-role {
-  color: var(--muted);
+  color: var(--muted, #627d98);
   font-size: 10px;
 }
 
@@ -55,6 +61,7 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 5px rgb(16 42 67 / 5%);
+  animation: invoice-metric-enter .45s cubic-bezier(.2, .7, .25, 1) backwards;
 }
 
 .invoice-alert-card {
@@ -108,9 +115,40 @@
   transition: box-shadow .18s ease, transform .18s ease;
 }
 
-.invoice-metric-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 20px rgb(16 42 67 / 10%);
+.invoice-metric-card,
+.invoice-total-card {
+  animation: invoice-metric-enter .48s cubic-bezier(.2, .7, .25, 1) backwards;
+}
+
+.invoice-dashboard-metrics > :nth-child(2),
+.invoice-report-totals > :nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.invoice-dashboard-metrics > :nth-child(3),
+.invoice-report-totals > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.invoice-dashboard-metrics > :nth-child(4) {
+  animation-delay: 210ms;
+}
+
+.invoice-metric-card:hover,
+.invoice-total-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgb(16 42 67 / 11%);
+}
+
+.invoice-metric-card .invoice-metric-icon,
+.invoice-total-card .invoice-total-icon {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.invoice-metric-card:hover .invoice-metric-icon,
+.invoice-total-card:hover .invoice-total-icon {
+  transform: scale(1.08) rotate(-4deg);
+  box-shadow: 0 4px 10px rgb(16 42 67 / 10%);
 }
 
 .invoice-metric-card.pending,
@@ -191,9 +229,13 @@
   flex: 0 0 78px;
   place-items: center;
   border-radius: 50%;
+  --invoice-mora-progress: var(--mora-porcentaje);
+  animation:
+    invoice-chart-enter .65s .16s cubic-bezier(.2, .7, .25, 1) backwards,
+    invoice-chart-fill .9s .08s cubic-bezier(.2, .7, .25, 1) backwards;
   background: conic-gradient(
-    #c62828 0 var(--mora-porcentaje),
-    #e5ebf1 var(--mora-porcentaje) 100%
+    #c62828 0 var(--invoice-mora-progress),
+    #e5ebf1 var(--invoice-mora-progress) 100%
   );
 }
 
@@ -704,9 +746,15 @@
 }
 
 .invoice-total-card {
+  position: relative;
   display: grid;
   gap: 6px;
+  overflow: hidden;
+  border: 1px solid #e3eaf0;
+  border-top: 3px solid transparent;
   padding: 18px 20px;
+  box-shadow: 0 4px 12px rgb(16 42 67 / 5%);
+  transition: box-shadow .2s ease, transform .2s ease;
 }
 
 .invoice-total-heading {
@@ -752,7 +800,9 @@
 
 .invoice-total-card strong {
   color: var(--navy);
-  font: 700 24px Manrope, sans-serif;
+  font: 700 clamp(20px, 2vw, 25px) / 1.25 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .invoice-total-count {
@@ -761,6 +811,40 @@
 
 .invoice-report-section {
   margin-bottom: 16px;
+}
+
+@keyframes invoice-metric-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes invoice-chart-enter {
+  from {
+    opacity: 0;
+    transform: scale(.82);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes invoice-chart-fill {
+  from {
+    --invoice-mora-progress: 0%;
+  }
+
+  to {
+    --invoice-mora-progress: var(--mora-porcentaje);
+  }
 }
 
 .invoice-report-heading {
@@ -1078,11 +1162,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .invoice-metric-card {
+  .invoice-card,
+  .invoice-list-card,
+  .invoice-detail-card,
+  .invoice-payment-card,
+  .invoice-report-section,
+  .invoice-metric-card,
+  .invoice-total-card,
+  .invoice-mora-chart {
+    animation: none;
     transition: none;
   }
 
-  .invoice-metric-card:hover {
+  .invoice-metric-card .invoice-metric-icon,
+  .invoice-total-card .invoice-total-icon {
+    transition: none;
+  }
+
+  .invoice-metric-card:hover,
+  .invoice-total-card:hover {
     transform: none;
+  }
+
+  .invoice-metric-card:hover .invoice-metric-icon,
+  .invoice-total-card:hover .invoice-total-icon {
+    transform: none;
+    box-shadow: none;
   }
 }
