@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\RolModel;
+use App\Database\Migrations\SeparateServiceTypeAndCategory;
 use App\Models\UserModel;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -69,7 +70,7 @@ final class ServiceListingTest extends CIUnitTestCase
             $xpath->query('//select[@id="associate-service"]/option[@value="' . $unusedServiceId . '"]')->length
         );
         $this->assertSame(
-            'Servicio sin asociacion de prueba — Proveedor de prueba',
+            'Servicio sin asociacion de prueba — Electricidad · Publico — Proveedor de prueba',
             trim($xpath->query('//select[@id="associate-service"]/option[@value="' . $unusedServiceId . '"]')->item(0)->textContent)
         );
         $this->assertSame(
@@ -148,7 +149,11 @@ final class ServiceListingTest extends CIUnitTestCase
             $this->db->table('inmueble_servicios')
                 ->where('servicio_id', $serviceId)
                 ->where('inmueble_id', $propertyId)
-                ->countAllResults()
+                ->countAllResults(),
+            json_encode([
+                'error' => session()->getFlashdata('error'),
+                'errors' => session()->getFlashdata('errors'),
+            ]) ?: 'No se completó el vínculo.'
         );
 
         $updatedPage = $this->withSession(['user_id' => $ownerId])->get('servicios/asociaciones');
@@ -161,10 +166,10 @@ final class ServiceListingTest extends CIUnitTestCase
         );
     }
 
-    public function testAdministratorCreatesServicesWithUnitsDeterminedByCategory(): void
+    public function testAdministratorCreatesServicesWithUnitsDeterminedByTypeAndPersistsCategory(): void
     {
         $adminId = $this->createAdministrator();
-        $units = [
+        $unitsByType = [
             'Agua' => 'm3',
             'Electricidad' => 'kWh',
             'Gas' => 'm3',
@@ -174,12 +179,12 @@ final class ServiceListingTest extends CIUnitTestCase
             'Expensas' => 'Mes',
         ];
 
-        foreach ($units as $category => $unit) {
+        foreach ($unitsByType as $type => $unit) {
             $page = $this->withSession(['user_id' => $adminId])->get('tipos-servicio');
             $page->assertOK();
             $html = $page->response()->getBody();
             $this->assertStringContainsString(
-                'value="' . esc($category, 'attr') . '" data-unit="' . $unit . '"',
+                'value="' . esc($type, 'attr') . '" data-unit="' . $unit . '"',
                 $html
             );
             $this->assertStringContainsString('id="service-unit" name="unidad_medida_std"', $html);
@@ -187,28 +192,31 @@ final class ServiceListingTest extends CIUnitTestCase
             $this->assertNotEmpty($tokenMatches[1] ?? null);
 
             $data = [
-                'nombre' => 'Prueba ' . $category,
-                'categoria' => $category,
+                'nombre' => 'Prueba ' . $type,
+                'tipo_servicio' => $type,
+                'categoria' => 'Publico',
                 'proveedor' => 'Proveedor de prueba',
                 'csrf_test_name' => $tokenMatches[1],
             ];
-            if ($category !== 'Agua') {
+            if ($type !== 'Agua') {
                 $data['unidad_medida_std'] = 'Unidad manipulada';
             }
             $response = $this->withSession(['user_id' => $adminId])
                 ->withHeaders(['Cookie' => 'csrf_cookie_name=' . $tokenMatches[1]])
                 ->post('tipos-servicio', $data);
             $response->assertRedirectTo(site_url('tipos-servicio'));
-            $service = $this->db->table('servicios')->where('nombre', 'Prueba ' . $category)->get()->getRowArray();
+            $service = $this->db->table('servicios')->where('nombre', 'Prueba ' . $type)->get()->getRowArray();
             $this->assertNotNull($service);
             $this->assertSame($unit, $service['unidad_medida_std']);
+            $this->assertSame($type, $service['tipo_servicio']);
+            $this->assertSame('Publico', $service['categoria']);
         }
     }
 
     public function testInvalidCategoryIsRejectedAndEditKeepsExistingUnits(): void
     {
         $adminId = $this->createAdministrator();
-        foreach (['Otro' => 'Seleccioná una categoría válida.', '' => 'Ingresá la categoría.'] as $category => $message) {
+        foreach (['Otro' => 'Seleccioná Público o Privado.', '' => 'Seleccioná si el servicio es público o privado.'] as $category => $message) {
             $page = $this->withSession(['user_id' => $adminId])->get('tipos-servicio');
             preg_match('/name="csrf_test_name" value="([^"]+)"/', $page->response()->getBody(), $tokenMatches);
             $this->assertNotEmpty($tokenMatches[1] ?? null);
@@ -217,6 +225,7 @@ final class ServiceListingTest extends CIUnitTestCase
                 ->withHeaders(['Cookie' => 'csrf_cookie_name=' . $tokenMatches[1]])
                 ->post('tipos-servicio', [
                     'nombre' => 'Categoría inválida',
+                    'tipo_servicio' => 'Agua',
                     'categoria' => $category,
                     'unidad_medida_std' => 'm3',
                     'proveedor' => 'Proveedor de prueba',
@@ -235,7 +244,8 @@ final class ServiceListingTest extends CIUnitTestCase
             ->withHeaders(['Cookie' => 'csrf_cookie_name=' . $tokenMatches[1]])
             ->post('tipos-servicio/' . $serviceId, [
                 'nombre' => 'Servicio a modificar',
-                'categoria' => 'Gas',
+                'tipo_servicio' => 'Gas',
+                'categoria' => 'Privado',
                 'unidad_medida_std' => 'kg',
                 'proveedor' => 'Proveedor de prueba',
                 'csrf_test_name' => $tokenMatches[1],
@@ -243,6 +253,62 @@ final class ServiceListingTest extends CIUnitTestCase
         $response->assertRedirectTo(site_url('tipos-servicio'));
         $service = $this->db->table('servicios')->where('id', $serviceId)->get()->getRowArray();
         $this->assertSame('kg', $service['unidad_medida_std']);
+        $this->assertSame('Gas', $service['tipo_servicio']);
+        $this->assertSame('Privado', $service['categoria']);
+    }
+
+    public function testExistingUnclassifiedServiceCanBeClassifiedManually(): void
+    {
+        $adminId = $this->createAdministrator();
+        $serviceId = $this->createService('Servicio pendiente de clasificar', 'Agua', 'm3', null);
+
+        $page = $this->withSession(['user_id' => $adminId])->get('tipos-servicio');
+        $page->assertOK();
+        $this->assertStringContainsString('Sin clasificar', $page->response()->getBody());
+        preg_match('/name="csrf_test_name" value="([^"]+)"/', $page->response()->getBody(), $tokenMatches);
+        $this->assertNotEmpty($tokenMatches[1] ?? null);
+
+        $response = $this->withSession(['user_id' => $adminId])
+            ->withHeaders(['Cookie' => 'csrf_cookie_name=' . $tokenMatches[1]])
+            ->post('tipos-servicio/' . $serviceId, [
+                'nombre' => 'Servicio pendiente de clasificar',
+                'tipo_servicio' => 'Agua',
+                'categoria' => 'Privado',
+                'unidad_medida_std' => 'm3',
+                'proveedor' => 'Proveedor de prueba',
+                'csrf_test_name' => $tokenMatches[1],
+            ]);
+
+        $response->assertRedirectTo(site_url('tipos-servicio'));
+        $service = $this->db->table('servicios')->where('id', $serviceId)->get()->getRowArray();
+        $this->assertSame('Privado', $service['categoria']);
+    }
+
+    public function testServiceCategoryMigrationPreservesTypeAndCanBeReversed(): void
+    {
+        $serviceId = $this->createService('Agua corriente', 'Agua', 'm3', 'Publico');
+        $migration = new SeparateServiceTypeAndCategory(\Config\Database::forge('tests'));
+
+        $migration->down();
+        $legacyService = $this->db->table('servicios')->where('id', $serviceId)->get()->getRowArray();
+        $this->assertSame('Agua', $legacyService['categoria']);
+        $this->assertFalse($this->db->fieldExists('tipo_servicio', 'servicios'));
+
+        \Config\Database::forge('tests')->addColumn('servicios', [
+            'tipo_servicio' => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
+        ]);
+        $this->db->table('servicios')->where('id', $serviceId)->update(['tipo_servicio' => 'Agua']);
+
+        $migration->up();
+        $migratedService = $this->db->table('servicios')->where('id', $serviceId)->get()->getRowArray();
+        $this->assertSame('Agua', $migratedService['tipo_servicio']);
+        $this->assertSame('', $migratedService['categoria']);
+
+        $migration->up();
+        $this->assertSame(
+            'Agua',
+            $this->db->table('servicios')->where('id', $serviceId)->get()->getRowArray()['tipo_servicio']
+        );
     }
 
     public function testPropertySurfaceMinimumIsEnforcedOnCreateAndUpdate(): void
@@ -362,6 +428,7 @@ final class ServiceListingTest extends CIUnitTestCase
             'tipo'         => 'Casa',
             'superficie'   => 80,
             'estado'       => 'Activo',
+            'estado_actividad' => 'Activo',
             'usuario_id'   => $ownerId,
             'direccion_id' => $addressId,
         ]);
@@ -369,13 +436,14 @@ final class ServiceListingTest extends CIUnitTestCase
         return (int) $this->db->insertID();
     }
 
-    private function createService(string $name, string $category = 'Electricidad', string $unit = 'kWh'): int
+    private function createService(string $name, string $type = 'Electricidad', string $unit = 'kWh', ?string $category = 'Publico'): int
     {
         $this->db->table('servicios')->insert([
             'nombre'            => $name,
+            'tipo_servicio'     => $type,
             'unidad_medida_std' => $unit,
             'proveedor'         => 'Proveedor de prueba',
-            'categoria'         => $category,
+            'categoria'         => $category ?? '',
         ]);
 
         return (int) $this->db->insertID();

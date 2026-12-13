@@ -731,9 +731,10 @@ final class InvoiceManagementTest extends CIUnitTestCase
 
         $this->db->table('servicios')->insert([
             'nombre' => $serviceName,
+            'tipo_servicio' => $serviceName,
             'unidad_medida_std' => 'kWh',
             'proveedor' => $provider,
-            'categoria' => $serviceName,
+            'categoria' => 'Publico',
         ]);
         $serviceId = (int) $this->db->insertID();
 

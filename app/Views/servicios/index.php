@@ -1,10 +1,12 @@
 <?php
 
-$categorias = array_values(array_unique(array_column($servicios, 'categoria')));
+$categorias = array_values(array_unique(array_filter(array_column($servicios, 'categoria'))));
 sort($categorias);
+$haySinClasificar = in_array(null, array_column($servicios, 'categoria'), true)
+    || in_array('', array_column($servicios, 'categoria'), true);
 
 $iconoServicio = static function (array $servicio): string {
-    $identificador = mb_strtolower(trim($servicio['categoria'] . ' ' . $servicio['nombre']));
+    $identificador = mb_strtolower(trim(($servicio['tipo_servicio'] ?? '') . ' ' . $servicio['nombre']));
 
     return match (true) {
         str_contains($identificador, 'electric') || str_contains($identificador, 'energ') => 'bolt',
@@ -104,6 +106,8 @@ $editandoAsociacion = $editAssociationId !== null;
           <label for="filter-category">Categoría</label>
           <select id="filter-category">
             <option value="">Todas las categorías</option>
+            <?php if ($haySinClasificar): ?><option value="sin_clasificar">Sin clasificar</option><?php endif ?>
+            <?php if ($haySinClasificar): ?><option value="sin_clasificar">Sin clasificar</option><?php endif ?>
             <?php foreach ($categorias as $categoria): ?>
               <option value="<?= esc(mb_strtolower($categoria), 'attr') ?>"><?= esc($categoria) ?></option>
             <?php endforeach ?>
@@ -120,7 +124,8 @@ $editandoAsociacion = $editAssociationId !== null;
           <?php
             $terminos = [
                 $servicio['nombre'],
-                $servicio['categoria'],
+                $servicio['tipo_servicio'] ?? '',
+                $servicio['categoria'] ?? '',
                 $servicio['proveedor'],
                 $servicio['unidad_medida_std'],
             ];
@@ -134,7 +139,7 @@ $editandoAsociacion = $editAssociationId !== null;
           <article
             class="service-card"
             data-service-card
-            data-category="<?= esc(mb_strtolower($servicio['categoria']), 'attr') ?>"
+            data-category="<?= esc(mb_strtolower($servicio['categoria'] ?? 'sin_clasificar'), 'attr') ?>"
             data-search="<?= esc(mb_strtolower(implode(' ', $terminos)), 'attr') ?>"
           >
             <header class="service-head">
@@ -147,7 +152,7 @@ $editandoAsociacion = $editAssociationId !== null;
                       <?= esc(count($servicio['inmuebles'])) ?> <?= count($servicio['inmuebles']) === 1 ? 'inmueble' : 'inmuebles' ?>
                     </span>
                   </div>
-                  <span class="service-category"><?= esc($servicio['categoria']) ?></span>
+                  <span class="service-category"><?= esc($servicio['tipo_servicio'] ?? '') ?> · <?= esc(trim((string) ($servicio['categoria'] ?? '')) !== '' ? $servicio['categoria'] : 'Sin clasificar') ?></span>
                   <div class="service-meta">
                     <span><strong>Proveedor:</strong> <?= esc($servicio['proveedor']) ?></span>
                     <span><strong>Unidad:</strong> <?= esc($servicio['unidad_medida_std']) ?></span>
@@ -307,7 +312,7 @@ $editandoAsociacion = $editAssociationId !== null;
             <select id="associate-service" required<?= $serviceLocked || $editandoAsociacion ? ' disabled' : '' ?>>
               <option value="">Selecciona un servicio</option>
               <?php foreach ($catalogoServicios as $servicio): ?>
-                <option value="<?= esc($servicio['id'], 'attr') ?>" data-associated-ids="<?= esc(json_encode($servicio['inmueble_ids']), 'attr') ?>"<?= (string) ($formData['servicio_id'] ?? '') === (string) $servicio['id'] ? ' selected' : '' ?>><?= esc($servicio['nombre']) ?> &mdash; <?= esc($servicio['proveedor']) ?></option>
+                <option value="<?= esc($servicio['id'], 'attr') ?>" data-associated-ids="<?= esc(json_encode($servicio['inmueble_ids']), 'attr') ?>"<?= (string) ($formData['servicio_id'] ?? '') === (string) $servicio['id'] ? ' selected' : '' ?>><?= esc($servicio['nombre']) ?> — <?= esc($servicio['tipo_servicio'] ?? '') ?> · <?= esc(trim((string) ($servicio['categoria'] ?? '')) !== '' ? $servicio['categoria'] : 'Sin clasificar') ?> — <?= esc($servicio['proveedor']) ?></option>
               <?php endforeach ?>
             </select>
             <input id="associate-service-id" type="hidden" name="servicio_id" value="<?= esc($formData['servicio_id'] ?? '', 'attr') ?>">

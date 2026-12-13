@@ -127,6 +127,7 @@
                         <?php $associationInactive = mb_strtolower(trim((string) $service['estado_asociacion'])) === 'inactivo'; ?>
                         <li>
                           <span class="user-property-service-name"><?= esc($service['servicio_nombre']) ?></span>
+                          <small><?= esc($service['servicio_tipo'] ?? '') ?> · <?= esc(trim((string) ($service['servicio_categoria'] ?? '')) !== '' ? $service['servicio_categoria'] : 'Sin clasificar') ?></small>
                           <span class="user-property-badge state-color" data-state-domain="vinculo" data-state="<?= $associationInactive ? 'inactivo' : 'activo' ?>">
                             <?= $associationInactive ? 'De baja' : 'Vigente' ?>
                           </span>

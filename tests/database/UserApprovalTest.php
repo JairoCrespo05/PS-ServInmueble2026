@@ -290,7 +290,8 @@ final class UserApprovalTest extends CIUnitTestCase
             ->update(['estado_solicitud' => UserModel::REQUEST_APPROVED]);
         $this->db->table('servicios')->insert([
             'nombre' => 'Servicio de prueba',
-            'categoria' => 'Agua',
+            'tipo_servicio' => 'Agua',
+            'categoria' => 'Publico',
             'proveedor' => 'Proveedor de prueba',
             'unidad_medida_std' => 'm3',
         ]);
@@ -483,9 +484,10 @@ final class UserApprovalTest extends CIUnitTestCase
         $propertyId = (int) $this->db->insertID();
         $this->db->table('servicios')->insert([
             'nombre'            => 'Servicio histórico de prueba',
+            'tipo_servicio'     => 'Electricidad',
             'unidad_medida_std' => 'kWh',
             'proveedor'         => 'Proveedor de prueba',
-            'categoria'         => 'Electricidad',
+            'categoria'         => 'Publico',
         ]);
         $serviceId = (int) $this->db->insertID();
         $this->db->table('inmueble_servicios')->insert([
@@ -546,9 +548,10 @@ final class UserApprovalTest extends CIUnitTestCase
         $propertyId = (int) $this->db->insertID();
         $this->db->table('servicios')->insert([
             'nombre'            => 'Servicio del resumen',
+            'tipo_servicio'     => 'Electricidad',
             'unidad_medida_std' => 'kWh',
             'proveedor'         => 'Proveedor de prueba',
-            'categoria'         => 'Electricidad',
+            'categoria'         => 'Publico',
         ]);
         $serviceId = (int) $this->db->insertID();
         $this->db->table('inmueble_servicios')->insert([

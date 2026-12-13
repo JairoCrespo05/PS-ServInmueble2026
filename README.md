@@ -154,7 +154,7 @@ detiene la migración para revisión.
 
 ### Alta de tipos de servicio
 
-En el catálogo del administrador, la categoría seleccionada determina la unidad:
+En el catálogo del administrador, el tipo de servicio determina la unidad:
 Agua y Gas usan `m3`, Electricidad usa `kWh`, e Internet, Telefonía,
 Televisión y Expensas usan `Mes`. El servidor calcula la unidad al registrar
 el servicio, sin confiar en el valor enviado por el navegador. La edición de
@@ -162,8 +162,11 @@ servicios existentes conserva su comportamiento anterior.
 `ServiciosSeeder` usa las mismas unidades y corrige sus filas precargadas de
 Internet de la unidad anterior `Mbps` a `Mes`.
 
-Estas equivalencias reflejan el trigger `bi_servicios_unidad_medida` presente
-en la base local. Ese trigger y la restricción de categorías no están incluidos
-en las migraciones actuales: si se modifican, también deben actualizarse las
-equivalencias de la aplicación para evitar diferencias entre lo mostrado y lo
-guardado.
+La categoría indica `Publico` o `Privado` y se valida en el servidor. La
+migración `SeparateServiceTypeAndCategory` conserva el tipo anterior y deja
+sin clasificar las categorías existentes para su asignación manual. En MySQL,
+elimina la restricción antigua `ck_categoria`, que admitía tipos de servicio
+en vez de categorías; la reversión no la restituye y descarta las categorías
+asignadas posteriormente. El trigger heredado `bi_servicios_unidad_medida`, si
+está presente, sigue comparando la categoría con los tipos anteriores y ya no
+determina la unidad de los nuevos servicios: esa responsabilidad es del servidor.

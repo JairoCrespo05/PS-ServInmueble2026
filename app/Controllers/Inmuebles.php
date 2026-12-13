@@ -302,6 +302,7 @@ class Inmuebles extends BaseController
                 'isv.updated_at AS asociacion_updated_at',
                 'i.estado_actividad AS inmueble_estado_actividad',
                 's.nombre AS servicio_nombre',
+                's.tipo_servicio AS servicio_tipo',
                 's.categoria AS servicio_categoria',
                 's.unidad_medida_std',
                 's.proveedor',

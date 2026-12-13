@@ -55,24 +55,30 @@ final class RadioFormTest extends CIUnitTestCase
         $this->assertSame(1, $xpath->query('//section[@aria-labelledby="association-form-section"]//input[@name="titular_inmueble"]')->length);
     }
 
-    public function testServiceCategoryPreservesCreateSelectionAndCustomEdit(): void
+    public function testServiceTypeAndCategoryPreserveFormValues(): void
     {
         $data = [
             'servicios' => [],
-            'unidadesPorCategoria' => ['Agua' => 'm3', 'Gas' => 'm3'],
-            'formData' => ['categoria' => 'Agua'],
+            'unidadesPorTipoServicio' => ['Agua' => 'm3', 'Gas' => 'm3'],
+            'categoriasServicio' => ['Publico', 'Privado'],
+            'formData' => ['tipo_servicio' => 'Agua', 'categoria' => 'Privado'],
+            'success' => null,
+            'error' => null,
         ];
         $create = $this->renderXPath('servicios/tipos', $data);
-        $this->assertSame(1, $create->query('//*[@id="create-category-field"]//input[@name="categoria" and @value="Agua" and @checked and @data-unit="m3"]')->length);
-        $this->assertSame(1, $create->query('//*[@id="edit-category-field" and @disabled]')->length);
+        $this->assertSame(1, $create->query('//*[@id="create-type-field"]//input[@name="tipo_servicio" and @value="Agua" and @checked and @data-unit="m3"]')->length);
+        $this->assertSame(1, $create->query('//*[@id="service-category-field"]//input[@name="categoria" and @value="Privado" and @checked]')->length);
+        $this->assertSame(1, $create->query('//*[@id="edit-type-field" and @hidden]')->length);
         $this->assertSame(1, $create->query('//section[@aria-labelledby="service-form-section"]//input[@name="proveedor"]')->length);
 
         $data['editId'] = 1;
-        $data['formData']['categoria'] = 'Categoría personalizada';
+        $data['formData']['tipo_servicio'] = 'Tipo personalizado';
+        $data['formData']['categoria'] = '';
         $edit = $this->renderXPath('servicios/tipos', $data);
-        $this->assertSame(1, $edit->query('//*[@id="create-category-field" and @disabled]')->length);
-        $this->assertSame(1, $edit->query('//*[@id="edit-service-category" and @name="categoria" and not(@disabled)]')->length);
-        $this->assertSame('Categoría personalizada', $edit->query('//*[@id="edit-service-category"]')->item(0)->getAttribute('value'));
+        $this->assertSame(1, $edit->query('//*[@id="create-type-field" and @disabled]')->length);
+        $this->assertSame(1, $edit->query('//*[@id="edit-service-type" and @name="tipo_servicio" and not(@disabled)]')->length);
+        $this->assertSame('Tipo personalizado', $edit->query('//*[@id="edit-service-type"]')->item(0)->getAttribute('value'));
+        $this->assertSame(0, $edit->query('//*[@id="service-category-field"]//input[@checked]')->length);
     }
 
     private function renderXPath(string $view, array $data): DOMXPath

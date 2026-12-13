@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\RedirectResponse;
 
 class Servicios extends BaseController
 {
-    private const UNIDADES_POR_CATEGORIA = [
+    private const UNIDADES_POR_TIPO_SERVICIO = [
         'Agua'        => 'm3',
         'Electricidad' => 'kWh',
         'Gas'         => 'm3',
@@ -18,6 +18,8 @@ class Servicios extends BaseController
         'Televisión'  => 'Mes',
         'Expensas'    => 'Mes',
     ];
+
+    private const CATEGORIAS_SERVICIO = ['Publico', 'Privado'];
 
     private function currentUserId(): int
     {
@@ -57,7 +59,7 @@ class Servicios extends BaseController
     {
         $submittedData = [];
 
-        foreach (['nombre', 'unidad_medida_std', 'proveedor', 'categoria'] as $field) {
+        foreach (['nombre', 'tipo_servicio', 'unidad_medida_std', 'proveedor', 'categoria'] as $field) {
             $value = $this->request->getPost($field);
             $submittedData[$field] = is_scalar($value) ? trim((string) $value) : '';
         }
@@ -69,14 +71,19 @@ class Servicios extends BaseController
     {
         return $this->validateData($submittedData, [
             'nombre'            => 'required|max_length[100]',
+            'tipo_servicio'     => $esAlta
+                ? 'required|in_list[' . implode(',', array_keys(self::UNIDADES_POR_TIPO_SERVICIO)) . ']'
+                : 'required|max_length[100]',
             'unidad_medida_std' => $esAlta ? 'max_length[30]' : 'required|max_length[30]',
             'proveedor'         => 'required|max_length[150]',
-            'categoria'         => $esAlta
-                ? 'required|in_list[' . implode(',', array_keys(self::UNIDADES_POR_CATEGORIA)) . ']'
-                : 'required|max_length[100]',
+            'categoria'         => 'required|in_list[' . implode(',', self::CATEGORIAS_SERVICIO) . ']',
         ], [
             'nombre' => [
                 'required' => 'Ingresá el nombre del servicio.',
+            ],
+            'tipo_servicio' => [
+                'required' => 'Seleccioná el tipo de servicio.',
+                'in_list'  => 'Seleccioná un tipo de servicio válido.',
             ],
             'unidad_medida_std' => [
                 'required' => 'Ingresá la unidad de medida.',
@@ -85,8 +92,8 @@ class Servicios extends BaseController
                 'required' => 'Ingresá el proveedor.',
             ],
             'categoria' => [
-                'required' => 'Ingresá la categoría.',
-                'in_list'  => 'Seleccioná una categoría válida.',
+                'required' => 'Seleccioná si el servicio es público o privado.',
+                'in_list'  => 'Seleccioná Público o Privado.',
             ],
         ]);
     }
@@ -110,7 +117,8 @@ class Servicios extends BaseController
 
         return view('servicios/tipos', [
             'servicios' => $servicios,
-            'unidadesPorCategoria' => self::UNIDADES_POR_CATEGORIA,
+            'unidadesPorTipoServicio' => self::UNIDADES_POR_TIPO_SERVICIO,
+            'categoriasServicio' => self::CATEGORIAS_SERVICIO,
             'formData'  => session()->getFlashdata('tipoServicioFormData') ?? [],
             'errors'    => session()->getFlashdata('tipoServicioErrors') ?? [],
             'editId'    => session()->getFlashdata('tipoServicioEditId'),
@@ -122,7 +130,7 @@ class Servicios extends BaseController
     public function crearTipo(): RedirectResponse
     {
         $submittedData = $this->submittedTipoServicioData();
-        $submittedData['unidad_medida_std'] = self::UNIDADES_POR_CATEGORIA[$submittedData['categoria']] ?? '';
+        $submittedData['unidad_medida_std'] = self::UNIDADES_POR_TIPO_SERVICIO[$submittedData['tipo_servicio']] ?? '';
 
         if (! $this->validateTipoServicioData($submittedData, true)) {
             return redirect()->to(site_url('tipos-servicio'))
@@ -230,6 +238,7 @@ public function gestionar(): string
         ->select([
             'id',
             'nombre',
+            'tipo_servicio',
             'unidad_medida_std',
             'proveedor',
             'categoria',
@@ -247,6 +256,7 @@ public function gestionar(): string
         $servicios[$servicioId] = [
             'id'                => $servicioId,
             'nombre'            => $fila['nombre'],
+            'tipo_servicio'     => $fila['tipo_servicio'],
             'unidad_medida_std' => $fila['unidad_medida_std'],
             'proveedor'         => $fila['proveedor'],
             'categoria'         => $fila['categoria'],

@@ -36,6 +36,7 @@ class AdminDashboardModel extends Model
                 'isv.estado_vinculacion',
                 "CASE WHEN i.estado_actividad = 'Inactivo' OR LOWER(TRIM(isv.estado)) = 'inactivo' THEN 'Inactivo' ELSE isv.estado_vinculacion END AS estado_efectivo",
                 's.nombre AS servicio_nombre',
+                's.tipo_servicio AS servicio_tipo',
                 's.categoria AS servicio_categoria',
                 's.proveedor AS servicio_proveedor',
             ])
@@ -74,6 +75,7 @@ class AdminDashboardModel extends Model
             if ($row['asociacion_id'] !== null) {
                 $properties[$propertyId]['servicios'][] = [
                     'nombre' => $row['servicio_nombre'],
+                    'tipo_servicio' => $row['servicio_tipo'],
                     'categoria' => $row['servicio_categoria'],
                     'proveedor' => $row['servicio_proveedor'],
                     'estado' => $row['estado_asociacion'],

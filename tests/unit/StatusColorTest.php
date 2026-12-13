@@ -81,12 +81,16 @@ final class StatusColorTest extends CIUnitTestCase
                 'estado_actividad' => $state === 'Inactivo' ? 'Inactivo' : 'Activo',
                 'titular_inmueble' => 'Titular',
                 'nro_medidor' => null,
+                'nro_cuenta_contrato' => null,
+                'cod_pago_electronico' => null,
+                'domicilio_facturacion' => null,
             ];
         }
         $service = [
             'id' => 1,
             'nombre' => 'Agua',
-            'categoria' => 'Agua',
+            'tipo_servicio' => 'Agua',
+            'categoria' => 'Publico',
             'proveedor' => 'Proveedor',
             'unidad_medida_std' => 'm3',
             'inmuebles' => $properties,

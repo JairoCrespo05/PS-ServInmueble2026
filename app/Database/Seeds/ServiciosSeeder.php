@@ -12,51 +12,59 @@ class ServiciosSeeder extends Seeder
         $servicios = [
             [
                 'nombre'            => 'Electricidad',
+                'tipo_servicio'     => 'Electricidad',
                 'unidad_medida_std' => 'kWh',
                 'proveedor'         => 'EDERSA',
-                'categoria'         => 'Electricidad',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Agua corriente',
+                'tipo_servicio'     => 'Agua',
                 'unidad_medida_std' => 'm3',
                 'proveedor'         => 'Aguas Rionegrinas S.A.',
-                'categoria'         => 'Agua',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Gas natural',
+                'tipo_servicio'     => 'Gas',
                 'unidad_medida_std' => 'm3',
                 'proveedor'         => 'Camuzzi Gas del Sur',
-                'categoria'         => 'Gas',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Internet hogar',
+                'tipo_servicio'     => 'Internet',
                 'unidad_medida_std' => 'Mes',
                 'proveedor'         => 'Río Net',
-                'categoria'         => 'Internet',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Internet hogar',
+                'tipo_servicio'     => 'Internet',
                 'unidad_medida_std' => 'Mes',
                 'proveedor'         => 'AgilNet',
-                'categoria'         => 'Internet',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Internet hogar',
+                'tipo_servicio'     => 'Internet',
                 'unidad_medida_std' => 'Mes',
                 'proveedor'         => 'Fastnet',
-                'categoria'         => 'Internet',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Internet hogar',
+                'tipo_servicio'     => 'Internet',
                 'unidad_medida_std' => 'Mes',
                 'proveedor'         => 'Zielo Internet',
-                'categoria'         => 'Internet',
+                'categoria'         => '',
             ],
             [
                 'nombre'            => 'Internet hogar',
+                'tipo_servicio'     => 'Internet',
                 'unidad_medida_std' => 'Mes',
                 'proveedor'         => 'R.N. Online',
-                'categoria'         => 'Internet',
+                'categoria'         => '',
             ],
         ];
 
@@ -66,7 +74,7 @@ class ServiciosSeeder extends Seeder
             $existentes = $tabla
                 ->where('nombre', $servicio['nombre'])
                 ->where('proveedor', $servicio['proveedor'])
-                ->where('categoria', $servicio['categoria'])
+                ->where('tipo_servicio', $servicio['tipo_servicio'])
                 ->get()
                 ->getResultArray();
 
@@ -87,7 +95,7 @@ class ServiciosSeeder extends Seeder
             }
 
             if (
-                $servicio['categoria'] !== 'Internet'
+                $servicio['tipo_servicio'] !== 'Internet'
                 || $existentes[0]['unidad_medida_std'] !== 'Mbps'
                 || $servicio['unidad_medida_std'] !== 'Mes'
             ) {

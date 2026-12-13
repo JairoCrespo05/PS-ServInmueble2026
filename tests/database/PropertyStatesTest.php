@@ -106,9 +106,10 @@ final class PropertyStatesTest extends CIUnitTestCase
         $this->db->table('servicios')->insert([
             'id' => 1,
             'nombre' => 'Electricidad',
+            'tipo_servicio' => 'Electricidad',
             'unidad_medida_std' => 'kWh',
             'proveedor' => 'Proveedor de prueba',
-            'categoria' => 'Electricidad',
+            'categoria' => 'Publico',
         ]);
         $this->db->table('inmueble_servicios')->insert([
             'id' => 1,
