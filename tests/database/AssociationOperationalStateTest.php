@@ -51,7 +51,7 @@ final class AssociationOperationalStateTest extends CIUnitTestCase
             ]);
         }
         $this->db->table('servicios')->insert([
-            'id' => 1, 'nombre' => 'Agua', 'unidad_medida_std' => 'm3', 'proveedor' => 'Prueba', 'categoria' => 'Agua',
+            'id' => 1, 'nombre' => 'Agua', 'tipo_servicio' => 'Agua', 'unidad_medida_std' => 'm3', 'proveedor' => 'Prueba', 'categoria' => 'Publico',
         ]);
         foreach ([1, 2] as $id) {
             $this->db->table('inmueble_servicios')->insert([
@@ -152,7 +152,7 @@ final class AssociationOperationalStateTest extends CIUnitTestCase
     public function testNewLinksCannotBeActivatedOnInactiveProperties(): void
     {
         $this->db->table('servicios')->insert([
-            'id' => 2, 'nombre' => 'Gas', 'unidad_medida_std' => 'm3', 'proveedor' => 'Prueba', 'categoria' => 'Gas',
+            'id' => 2, 'nombre' => 'Gas', 'tipo_servicio' => 'Gas', 'unidad_medida_std' => 'm3', 'proveedor' => 'Prueba', 'categoria' => 'Publico',
         ]);
         $this->db->table('inmuebles')->where('id', 1)->update(['estado_actividad' => 'Inactivo']);
 

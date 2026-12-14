@@ -91,8 +91,8 @@
             .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
           const matchingRows = rows.filter(row => {
             const matchesServiceType = !serviceTypeFilter.value
-              || Array.from(row.querySelectorAll('[data-service-category]'))
-                .some(service => service.dataset.serviceCategory === serviceTypeFilter.value);
+              || Array.from(row.querySelectorAll('[data-service-type]'))
+                .some(service => service.dataset.serviceType === serviceTypeFilter.value);
             const matchesPropertyState = !propertyStateFilter.value
               || row.dataset.propertyState === propertyStateFilter.value;
             const matchesAccountState = !accountStateFilter.value

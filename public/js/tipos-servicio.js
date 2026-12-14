@@ -3,11 +3,11 @@
       const form = document.getElementById("service-form");
       const title = document.getElementById("modal-title");
       const nameInput = document.getElementById("service-name");
-      const categoryInputs = [...document.querySelectorAll('#create-category-field input[name="categoria"]')];
-      const editCategoryInput = document.getElementById("edit-service-category");
-      const editCategoryOptions = [...document.querySelectorAll('#edit-category-field input[name="categoria_sugerida"]')];
-      const createCategoryField = document.getElementById("create-category-field");
-      const editCategoryField = document.getElementById("edit-category-field");
+      const typeInputs = [...document.querySelectorAll('#create-type-field input[name="tipo_servicio"]')];
+      const editTypeInput = document.getElementById("edit-service-type");
+      const categoryInputs = [...document.querySelectorAll('#service-category-field input[name="categoria"]')];
+      const createTypeField = document.getElementById("create-type-field");
+      const editTypeField = document.getElementById("edit-type-field");
       const unitInput = document.getElementById("service-unit");
       const unitHelp = document.getElementById("unit-help");
       const providerInput = document.getElementById("service-provider");
@@ -16,20 +16,19 @@
       function openModal(service = null) {
         form.reset();
         const editing = service !== null;
-        createCategoryField.hidden = editing;
-        editCategoryField.hidden = !editing;
-        createCategoryField.disabled = editing;
-        editCategoryField.disabled = !editing;
-        editCategoryInput.disabled = !editing;
+        createTypeField.hidden = editing;
+        editTypeField.hidden = !editing;
+        createTypeField.disabled = editing;
+        editTypeInput.disabled = !editing;
         unitInput.readOnly = !editing;
         unitHelp.hidden = editing;
         form.action = service ? `${createAction}/${service.id}` : createAction;
         title.textContent = service ? "Modificar servicio" : "Nuevo servicio";
         form.querySelector('[type="submit"]').textContent = service ? "Guardar cambios" : "Registrar servicio";
         nameInput.value = service?.name ?? "";
-        categoryInputs.forEach((option) => { option.checked = false; });
-        editCategoryInput.value = service?.category ?? "";
-        editCategoryOptions.forEach((option) => { option.checked = option.value === editCategoryInput.value; });
+        typeInputs.forEach((option) => { option.checked = option.value === service?.type; });
+        editTypeInput.value = service?.type ?? "";
+        categoryInputs.forEach((option) => { option.checked = option.value === service?.category; });
         unitInput.value = service?.unit ?? "";
         providerInput.value = service?.provider ?? "";
         modal.classList.add("open");
@@ -37,15 +36,9 @@
         nameInput.focus();
       }
 
-      categoryInputs.forEach((option) => option.addEventListener("change", () => {
+      typeInputs.forEach((option) => option.addEventListener("change", () => {
         unitInput.value = option.dataset.unit;
       }));
-      editCategoryOptions.forEach((option) => option.addEventListener("change", () => {
-        editCategoryInput.value = option.value;
-      }));
-      editCategoryInput.addEventListener("input", () => {
-        editCategoryOptions.forEach((option) => { option.checked = option.value === editCategoryInput.value; });
-      });
 
       function closeModal() {
         modal.classList.remove("open");
@@ -57,6 +50,7 @@
         button.addEventListener("click", () => openModal({
           id: button.dataset.id,
           name: button.dataset.name,
+          type: button.dataset.type,
           category: button.dataset.category,
           unit: button.dataset.unit,
           provider: button.dataset.provider,

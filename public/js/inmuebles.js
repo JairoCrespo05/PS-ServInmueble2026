@@ -293,7 +293,8 @@ document.querySelectorAll("[data-view-property]").forEach((button) => {
         [
           ["ID de asociacion", service.asociacion_id],
           ["ID de servicio", service.servicio_id],
-          ["Categoria", service.servicio_categoria],
+          ["Tipo de servicio", service.servicio_tipo],
+          ["Categoría", service.servicio_categoria || "Sin clasificar"],
           ["Unidad de medida", service.unidad_medida_std],
           ["Proveedor", service.proveedor],
           ["Titular", service.titular_inmueble],

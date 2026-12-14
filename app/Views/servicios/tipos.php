@@ -7,27 +7,37 @@ $abrirModal = $formData !== [] || $errors !== [];
 $serviciosPorCategoria = [];
 
 foreach ($servicios as $servicio) {
-    $categoria = $servicio['categoria'];
+    $categoria = trim((string) ($servicio['categoria'] ?? '')) !== ''
+        ? $servicio['categoria']
+        : 'sin_clasificar';
     $serviciosPorCategoria[$categoria][] = $servicio;
 }
 
 ksort($serviciosPorCategoria, SORT_NATURAL | SORT_FLAG_CASE);
 $categorias = array_keys($serviciosPorCategoria);
-$iconoCategoria = static function (string $categoria): string {
-    $categoria = mb_strtolower($categoria);
+$iconoTipoServicio = static function (string $tipoServicio): string {
+    $tipoServicio = mb_strtolower($tipoServicio);
 
     return match (true) {
-        str_contains($categoria, 'electric') || str_contains($categoria, 'energ') => 'bolt',
-        str_contains($categoria, 'agua') => 'water_drop',
-        str_contains($categoria, 'gas') => 'local_fire_department',
-        str_contains($categoria, 'internet') || str_contains($categoria, 'telecom') => 'router',
-        str_contains($categoria, 'telefon') => 'call',
-        str_contains($categoria, 'televis') => 'tv',
-        str_contains($categoria, 'expensa') || str_contains($categoria, 'consorcio') => 'apartment',
-        str_contains($categoria, 'impuesto') || str_contains($categoria, 'tasa') => 'account_balance',
+        str_contains($tipoServicio, 'electric') || str_contains($tipoServicio, 'energ') => 'bolt',
+        str_contains($tipoServicio, 'agua') => 'water_drop',
+        str_contains($tipoServicio, 'gas') => 'local_fire_department',
+        str_contains($tipoServicio, 'internet') || str_contains($tipoServicio, 'telecom') => 'router',
+        str_contains($tipoServicio, 'telefon') => 'call',
+        str_contains($tipoServicio, 'televis') => 'tv',
+        str_contains($tipoServicio, 'expensa') || str_contains($tipoServicio, 'consorcio') => 'apartment',
+        str_contains($tipoServicio, 'impuesto') || str_contains($tipoServicio, 'tasa') => 'account_balance',
         default => 'build',
     };
 };
+$iconoCategoria = static fn (string $categoria): string => match ($categoria) {
+    'Publico' => 'account_balance',
+    'Privado' => 'business',
+    default => 'help',
+};
+$etiquetaCategoria = static fn (string $categoria): string => $categoria === 'sin_clasificar'
+    ? 'Sin clasificar'
+    : $categoria;
 $formatError = static fn (string $field): string => isset($errors[$field])
     ? '<span class="field-error">' . esc($errors[$field]) . '</span>'
     : '';
@@ -89,20 +99,21 @@ $formatError = static fn (string $field): string => isset($errors[$field])
             $proveedoresCategoria = array_unique(array_column($serviciosCategoria, 'proveedor'));
             $nombresServicios = implode(', ', array_column($serviciosCategoria, 'nombre'));
             $cantidadServicios = count($serviciosCategoria);
+            $categoriaLabel = $etiquetaCategoria((string) $categoria);
           ?>
           <button
             class="category-card"
             type="button"
             data-category-card
-            data-category="<?= esc(mb_strtolower($categoria), 'attr') ?>"
+            data-category="<?= esc(mb_strtolower((string) $categoria), 'attr') ?>"
             aria-pressed="false"
           >
             <span class="category-card-top">
-              <span class="category-icon"><span class="icon"><?= esc($iconoCategoria($categoria)) ?></span></span>
+              <span class="category-icon"><span class="icon"><?= esc($iconoCategoria((string) $categoria)) ?></span></span>
               <span class="category-count"><?= esc($cantidadServicios) ?> <?= $cantidadServicios === 1 ? 'tipo' : 'tipos' ?></span>
             </span>
             <span>
-              <span class="category-title"><?= esc($categoria) ?></span>
+              <span class="category-title"><?= esc($categoriaLabel) ?></span>
               <span class="category-description"><?= esc($nombresServicios) ?></span>
             </span>
             <span class="category-card-bottom">
@@ -116,38 +127,43 @@ $formatError = static fn (string $field): string => isset($errors[$field])
       <section class="table-card" aria-label="Catalogo de servicios">
         <div class="filters" aria-label="Filtros del catalogo">
           <div class="field">
-            <label for="service-search">Filtrar por nombre o categoria</label>
-            <input id="service-search" type="search" placeholder="Filtrar por nombre, categoria..." autocomplete="off">
+            <label for="service-search">Filtrar por nombre, tipo o categoría</label>
+            <input id="service-search" type="search" placeholder="Filtrar por nombre, tipo o categoría..." autocomplete="off">
           </div>
           <select id="category-filter" aria-label="Filtrar por categoria">
-            <option value="">Todas las categorias</option>
+            <option value="">Todas las categorías</option>
             <?php foreach ($categorias as $categoria): ?>
-              <option value="<?= esc(mb_strtolower($categoria), 'attr') ?>"><?= esc($categoria) ?></option>
+              <option value="<?= esc(mb_strtolower((string) $categoria), 'attr') ?>"><?= esc($etiquetaCategoria((string) $categoria)) ?></option>
             <?php endforeach ?>
           </select>
           <span class="results-count" id="results-count" aria-live="polite">Mostrando <strong><?= esc(count($servicios)) ?></strong> de <?= esc(count($servicios)) ?> tipos</span>
         </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Tipo / Servicio</th><th>Categoria</th><th>Unidad de medida</th><th>Proveedor predeterminado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Nombre del servicio</th><th>Tipo de servicio</th><th>Categoría</th><th>Unidad de medida</th><th>Proveedor predeterminado</th><th>Acciones</th></tr></thead>
             <tbody id="service-rows">
               <?php foreach ($servicios as $servicio): ?>
                 <?php
                   $textoBusqueda = mb_strtolower(implode(' ', [
                       $servicio['nombre'],
-                      $servicio['categoria'],
+                      $servicio['tipo_servicio'] ?? '',
+                      $servicio['categoria'] ?? '',
                       $servicio['unidad_medida_std'],
                       $servicio['proveedor'],
                   ]));
+                  $categoriaKey = trim((string) ($servicio['categoria'] ?? '')) !== ''
+                      ? $servicio['categoria']
+                      : 'sin_clasificar';
                 ?>
-                <tr data-service-row data-search="<?= esc($textoBusqueda, 'attr') ?>" data-category="<?= esc(mb_strtolower($servicio['categoria']), 'attr') ?>">
+                <tr data-service-row data-search="<?= esc($textoBusqueda, 'attr') ?>" data-category="<?= esc(mb_strtolower($categoriaKey), 'attr') ?>">
                   <td>
                     <div class="service-cell">
-                      <span class="service-icon"><span class="icon"><?= esc($iconoCategoria($servicio['categoria'])) ?></span></span>
-                      <span><span class="service-name"><?= esc($servicio['nombre']) ?></span><span class="service-meta">Tipo de servicio</span></span>
+                      <span class="service-icon"><span class="icon"><?= esc($iconoTipoServicio((string) ($servicio['tipo_servicio'] ?? ''))) ?></span></span>
+                      <span><span class="service-name"><?= esc($servicio['nombre']) ?></span><span class="service-meta">Nombre del servicio</span></span>
                     </div>
                   </td>
-                  <td><span class="category"><?= esc($servicio['categoria']) ?></span></td>
+                  <td><?= esc($servicio['tipo_servicio'] ?? '') ?></td>
+                  <td><span class="category"><?= esc($etiquetaCategoria((string) $categoriaKey)) ?></span></td>
                   <td><span class="unit-value"><?= esc($servicio['unidad_medida_std']) ?></span></td>
                   <td><span class="provider-chip"><?= esc($servicio['proveedor']) ?></span></td>
                   <td>
@@ -158,9 +174,10 @@ $formatError = static fn (string $field): string => isset($errors[$field])
                         data-edit-service
                         data-id="<?= esc($servicio['id'], 'attr') ?>"
                         data-name="<?= esc($servicio['nombre'], 'attr') ?>"
+                        data-type="<?= esc($servicio['tipo_servicio'] ?? '', 'attr') ?>"
                         data-unit="<?= esc($servicio['unidad_medida_std'], 'attr') ?>"
                         data-provider="<?= esc($servicio['proveedor'], 'attr') ?>"
-                        data-category="<?= esc($servicio['categoria'], 'attr') ?>"
+                        data-category="<?= esc($servicio['categoria'] ?? '', 'attr') ?>"
                       >
                         <?= view('partials/crud_icon', ['entity' => 'build', 'action' => 'edit']) ?>
                         <span class="visually-hidden">Modificar <?= esc($servicio['nombre']) ?></span>
@@ -203,29 +220,32 @@ $formatError = static fn (string $field): string => isset($errors[$field])
           <section class="form-section" aria-labelledby="service-form-section">
           <h3 class="form-section-title" id="service-form-section">Datos del servicio</h3>
           <div class="form-field full">
-            <label for="service-name">Nombre</label>
+            <label for="service-name">Nombre del servicio</label>
             <input id="service-name" name="nombre" maxlength="100" required value="<?= esc($formData['nombre'] ?? '') ?>">
             <?= $formatError('nombre') ?>
           </div>
-          <fieldset class="form-field radio-field" id="create-category-field"<?= $editId ? ' hidden disabled' : '' ?>>
-            <legend>Categoría</legend>
+          <fieldset class="form-field radio-field" id="create-type-field"<?= $editId ? ' hidden disabled' : '' ?>>
+            <legend>Tipo de servicio</legend>
             <div class="radio-options">
-              <?php foreach ($unidadesPorCategoria as $categoria => $unidad): ?>
-                <label class="radio-option"><input type="radio" name="categoria" value="<?= esc($categoria, 'attr') ?>" data-unit="<?= esc($unidad, 'attr') ?>" required<?= ($formData['categoria'] ?? '') === $categoria ? ' checked' : '' ?>> <span><?= esc($categoria) ?></span></label>
+              <?php foreach ($unidadesPorTipoServicio as $tipoServicio => $unidad): ?>
+                <label class="radio-option"><input type="radio" name="tipo_servicio" value="<?= esc($tipoServicio, 'attr') ?>" data-unit="<?= esc($unidad, 'attr') ?>" required<?= ($formData['tipo_servicio'] ?? '') === $tipoServicio ? ' checked' : '' ?>> <span><?= esc($tipoServicio) ?></span></label>
               <?php endforeach ?>
             </div>
-            <?= $editId ? '' : $formatError('categoria') ?>
+            <?= $editId ? '' : $formatError('tipo_servicio') ?>
           </fieldset>
-          <fieldset class="form-field radio-field" id="edit-category-field"<?= $editId ? '' : ' hidden disabled' ?>>
+          <div class="form-field full" id="edit-type-field"<?= $editId ? '' : ' hidden' ?>>
+            <label for="edit-service-type">Tipo de servicio</label>
+            <input id="edit-service-type" name="tipo_servicio" maxlength="100" required value="<?= esc($formData['tipo_servicio'] ?? '', 'attr') ?>"<?= $editId ? '' : ' disabled' ?>>
+            <?= $editId ? $formatError('tipo_servicio') : '' ?>
+          </div>
+          <fieldset class="form-field radio-field" id="service-category-field">
             <legend>Categoría</legend>
             <div class="radio-options">
-              <?php foreach ($unidadesPorCategoria as $categoria => $unidad): ?>
-                <label class="radio-option"><input type="radio" name="categoria_sugerida" value="<?= esc($categoria, 'attr') ?>"<?= ($formData['categoria'] ?? '') === $categoria ? ' checked' : '' ?>> <span><?= esc($categoria) ?></span></label>
+              <?php foreach ($categoriasServicio as $categoria): ?>
+                <label class="radio-option"><input type="radio" name="categoria" value="<?= esc($categoria, 'attr') ?>" required<?= ($formData['categoria'] ?? '') === $categoria ? ' checked' : '' ?>> <span><?= esc($categoria === 'Publico' ? 'Público' : 'Privado') ?></span></label>
               <?php endforeach ?>
             </div>
-            <label for="edit-service-category">O escribí otra categoría</label>
-            <input id="edit-service-category" name="categoria" maxlength="100" required value="<?= esc($formData['categoria'] ?? '', 'attr') ?>"<?= $editId ? '' : ' disabled' ?>>
-            <?= $editId ? $formatError('categoria') : '' ?>
+            <?= $formatError('categoria') ?>
           </fieldset>
           <div class="form-field">
             <label for="service-unit">Unidad de medida estandar</label>

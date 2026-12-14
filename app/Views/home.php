@@ -447,7 +447,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
             $summaryAccountStates[mb_strtolower($accountState)] = $accountState;
 
             foreach ($summaryProperty['servicios'] as $summaryService) {
-                $serviceType = trim((string) ($summaryService['categoria'] ?? ''));
+                $serviceType = trim((string) ($summaryService['tipo_servicio'] ?? ''));
                 if ($serviceType !== '') {
                     $summaryServiceTypes[mb_strtolower($serviceType)] = $serviceType;
                 }
@@ -550,9 +550,14 @@ foreach ($recentInvoices ?? [] as $invoice) {
                         <?php else: ?>
                           <ul data-summary-services>
                             <?php foreach ($property['servicios'] as $service): ?>
-                              <li data-summary-service-row data-service-category="<?= esc(mb_strtolower(trim((string) ($service['categoria'] ?? ''))), 'attr') ?>">
+                              <li
+                                  data-summary-service-row
+                                  data-service-category="<?= esc(mb_strtolower(trim((string) ($service['categoria'] ?? ''))), 'attr') ?>"
+                                  data-service-type="<?= esc(mb_strtolower(trim((string) ($service['tipo_servicio'] ?? ''))), 'attr') ?>"
+                              >
                                 <?= esc($service['nombre']) ?>
-                                <?php if ($service['categoria'] !== null): ?>· <?= esc($service['categoria']) ?><?php endif ?>
+                                <?php if ($service['tipo_servicio'] !== null): ?>· <?= esc($service['tipo_servicio']) ?><?php endif ?>
+                                (<?= esc(trim((string) ($service['categoria'] ?? '')) !== '' ? $service['categoria'] : 'Sin clasificar') ?>)
                                 — <?= mb_strtolower(trim((string) $service['estado'])) === 'inactivo' ? 'De baja' : 'Vigente' ?>
                                 · Estado operativo efectivo: <?= esc(trim((string) ($service['estado_efectivo'] ?? '')) !== '' ? $service['estado_efectivo'] : 'Desconocido') ?>
                               </li>

@@ -357,9 +357,10 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
         };
         $this->db->table('servicios')->insert([
             'nombre' => $serviceName,
+            'tipo_servicio' => $serviceName,
             'unidad_medida_std' => $unit,
             'proveedor' => $provider,
-            'categoria' => $serviceName,
+            'categoria' => 'Publico',
             'created_at' => $createdAt,
         ]);
         $serviceId = (int) $this->db->insertID();

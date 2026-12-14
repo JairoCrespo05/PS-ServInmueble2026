@@ -365,13 +365,13 @@ class DemoDataSeeder extends Seeder
     private function ensureServices(string $now): array
     {
         $catalog = [
-            'electricidad' => ['nombre' => 'Electricidad', 'unidad_medida_std' => 'kWh', 'proveedor' => 'EDERSA', 'categoria' => 'Electricidad'],
-            'agua' => ['nombre' => 'Agua corriente', 'unidad_medida_std' => 'm3', 'proveedor' => 'Aguas Rionegrinas S.A.', 'categoria' => 'Agua'],
-            'gas' => ['nombre' => 'Gas natural', 'unidad_medida_std' => 'm3', 'proveedor' => 'Camuzzi Gas del Sur', 'categoria' => 'Gas'],
-            'internet' => ['nombre' => 'Internet hogar', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Río Net', 'categoria' => 'Internet'],
-            'expensas' => ['nombre' => 'Expensas', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Administración Demo', 'categoria' => 'Expensas'],
-            'telefonia' => ['nombre' => 'Telefonía hogar', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Telefonía Demo', 'categoria' => 'Telefonía'],
-            'television' => ['nombre' => 'Televisión hogar', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Televisión Demo', 'categoria' => 'Televisión'],
+            'electricidad' => ['nombre' => 'Electricidad', 'tipo_servicio' => 'Electricidad', 'unidad_medida_std' => 'kWh', 'proveedor' => 'EDERSA'],
+            'agua' => ['nombre' => 'Agua corriente', 'tipo_servicio' => 'Agua', 'unidad_medida_std' => 'm3', 'proveedor' => 'Aguas Rionegrinas S.A.'],
+            'gas' => ['nombre' => 'Gas natural', 'tipo_servicio' => 'Gas', 'unidad_medida_std' => 'm3', 'proveedor' => 'Camuzzi Gas del Sur'],
+            'internet' => ['nombre' => 'Internet hogar', 'tipo_servicio' => 'Internet', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Río Net'],
+            'expensas' => ['nombre' => 'Expensas', 'tipo_servicio' => 'Expensas', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Administración Demo'],
+            'telefonia' => ['nombre' => 'Telefonía hogar', 'tipo_servicio' => 'Telefonía', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Telefonía Demo'],
+            'television' => ['nombre' => 'Televisión hogar', 'tipo_servicio' => 'Televisión', 'unidad_medida_std' => 'Mes', 'proveedor' => 'Televisión Demo'],
         ];
         $catalogYears = [2023, 2023, 2024, 2024, 2025, 2025, 2026];
         $serviceIds = [];
@@ -387,7 +387,7 @@ class DemoDataSeeder extends Seeder
             $matches = $this->db->table('servicios')
                 ->where('nombre', $service['nombre'])
                 ->where('proveedor', $service['proveedor'])
-                ->where('categoria', $service['categoria'])
+                ->where('tipo_servicio', $service['tipo_servicio'])
                 ->get()
                 ->getResultArray();
 
@@ -411,7 +411,9 @@ class DemoDataSeeder extends Seeder
                 continue;
             }
 
-            $service['created_at'] = $serviceCreatedAt;
+
+            $service['categoria'] = '';
+            $service['created_at'] = $now;
             $service['updated_at'] = $now;
             if (! $this->db->table('servicios')->insert($service)) {
                 throw new RuntimeException('No se pudo crear el tipo de servicio ' . $service['nombre'] . '.');
