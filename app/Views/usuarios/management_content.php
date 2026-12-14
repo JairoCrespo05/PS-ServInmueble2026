@@ -240,9 +240,11 @@ foreach ($allUsers as $listedUser) {
     </table>
   </div>
   <div class="user-table-footer">
-    <span>Mostrando <strong id="usersVisibleCount"><?= $userStats['total'] ?></strong> de <strong><?= $userStats['total'] ?></strong> usuarios</span>
+    <span id="usersVisibleCount" class="visually-hidden"><?= $userStats['total'] ?></span>
+    <span id="usersPageSummary" class="list-pagination-summary" role="status" aria-live="polite"></span>
     <button class="user-filter-reset user-clear-link" id="usersClearFilters" type="button">Limpiar filtros</button>
   </div>
+  <nav id="usersPagination" class="list-pagination" aria-label="Páginas de usuarios" hidden></nav>
 </section>
 
 <section class="card user-pending-card" aria-labelledby="pendingUsersTitle">
@@ -254,6 +256,13 @@ foreach ($allUsers as $listedUser) {
       </div>
       <span class="badge-subtle"><?= count($pendingUsers) ?></span>
     </div>
+  </div>
+  <div class="user-filters" role="search" aria-label="Buscar solicitudes pendientes">
+    <label class="user-search-control">
+      <span class="sr-only">Buscar solicitud por nombre, correo electrónico o teléfono</span>
+      <input id="pendingUsersSearch" type="search" autocomplete="off" placeholder="Buscar solicitudes...">
+    </label>
+    <span id="pendingUsersPageSummary" class="list-pagination-summary" role="status" aria-live="polite"></span>
   </div>
   <div class="table-container user-table-container">
     <table class="data-table user-data-table" id="pending-users-table">
@@ -273,7 +282,7 @@ foreach ($allUsers as $listedUser) {
           </tr>
         <?php else: ?>
           <?php foreach ($pendingUsers as $pendingUser): ?>
-            <tr>
+            <tr data-pending-user-row>
               <td><strong><?= esc(trim($pendingUser['nombre'] . ' ' . $pendingUser['apellido'])) ?></strong></td>
               <td class="user-secondary-cell"><?= esc($pendingUser['email']) ?></td>
               <td class="user-secondary-cell"><?= esc($pendingUser['telefono'] ?: 'No informado') ?></td>
@@ -308,7 +317,11 @@ foreach ($allUsers as $listedUser) {
             </tr>
           <?php endforeach ?>
         <?php endif ?>
+        <tr id="pendingUsersNoResults" hidden>
+          <td colspan="5" class="user-empty-state">No se encontraron solicitudes con esa búsqueda.</td>
+        </tr>
       </tbody>
     </table>
   </div>
+  <nav id="pendingUsersPagination" class="list-pagination" aria-label="Páginas de solicitudes pendientes" hidden></nav>
 </section>

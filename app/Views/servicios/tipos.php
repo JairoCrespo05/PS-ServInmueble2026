@@ -56,7 +56,7 @@ $formatError = static fn (string $field): string => isset($errors[$field])
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/tipos-servicio.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/radio-options.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
@@ -270,6 +270,6 @@ $formatError = static fn (string $field): string => isset($errors[$field])
   <?= view('partials/confirmation_dialog') ?>
   <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=2"></script>
+  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=3"></script>
 </body>
 </html>

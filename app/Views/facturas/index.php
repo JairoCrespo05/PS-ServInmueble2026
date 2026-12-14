@@ -18,7 +18,7 @@ $formatPeriod = static fn ($value): string => $value ? date('m/Y', strtotime($va
   <link rel="stylesheet" href="<?= base_url('css/servicios.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/invoice-shell.css') ?>?v=<?= filemtime(FCPATH . 'css/invoice-shell.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/facturas.css') ?>?v=<?= filemtime(FCPATH . 'css/facturas.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
 </head>
@@ -64,7 +64,7 @@ $formatPeriod = static fn ($value): string => $value ? date('m/Y', strtotime($va
           'hasta' => $hasta,
           'filterErrors' => $filterErrors,
       ]) ?>
-      <?= view('facturas/_dashboard', ['dashboard' => $dashboard]) ?>
+      
 
       <?php if ($totalFacturas === 0): ?>
         <section class="service-card invoice-empty" aria-labelledby="invoice-empty-title">

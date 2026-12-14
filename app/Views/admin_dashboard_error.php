@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/admin-home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/admin-home.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'home', 'isAdministrator' => true]) ?>
@@ -16,6 +16,7 @@
       <?= view('partials/brand') ?>
       <div class="topbar-right">
         <div class="user-profile">
+          <div class="user-avatar"><?= esc(strtoupper(substr($user['nombre'] ?? 'U', 0, 1))) ?></div>
           <div class="user-info">
             <div class="user-name"><?= esc($user['nombre'] ?? '') ?></div>
             <div class="user-role">Administrador</div>

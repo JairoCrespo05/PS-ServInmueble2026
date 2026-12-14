@@ -4,13 +4,12 @@ const typeFilter = document.querySelector("#filter-type");
 const statusFilter = document.querySelector("#filter-status");
 const cityFilter = document.querySelector("#filter-city");
 const debtFilter = document.querySelector("#filter-debt");
-const pageSize = document.querySelector("#page-size");
 const pagination = document.querySelector("#pagination");
 const resultSummary = document.querySelector("#result-summary");
 const emptyState = document.querySelector("#empty-state");
 const summaryButtons = [...document.querySelectorAll("[data-summary-filter]")];
-let currentPage = 1;
 let summaryFilter = "all";
+const propertyPager = window.createListPaginator(rows, pagination, resultSummary, "inmuebles");
 
 function renderTable() {
   const query = searchInput.value.trim().toLocaleLowerCase("es");
@@ -32,41 +31,13 @@ function renderTable() {
       && (summaryFilter !== "all" || !(query || type || status || city || debt));
     button.setAttribute("aria-pressed", String(selected));
   });
-  const size = Number(pageSize.value);
-  const pageCount = Math.max(1, Math.ceil(filtered.length / size));
-  currentPage = Math.min(currentPage, pageCount);
-  const start = (currentPage - 1) * size;
-  const visible = new Set(filtered.slice(start, start + size));
-
-  rows.forEach((row) => { row.hidden = !visible.has(row); });
+  propertyPager.update(filtered);
   emptyState.style.display = filtered.length ? "none" : "block";
-  resultSummary.textContent = filtered.length
-    ? `Mostrando ${start + 1} - ${Math.min(start + size, filtered.length)} de ${filtered.length} propiedades`
-    : "Mostrando 0 propiedades";
-
-  pagination.replaceChildren();
-  const addPageButton = (label, page, disabled = false, current = false, accessibleLabel = "") => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.disabled = disabled;
-    if (accessibleLabel) button.setAttribute("aria-label", accessibleLabel);
-    if (current) button.setAttribute("aria-current", "page");
-    button.addEventListener("click", () => { currentPage = page; renderTable(); });
-    pagination.append(button);
-  };
-  addPageButton("\u2190", Math.max(1, currentPage - 1), currentPage === 1, false, "Página anterior");
-  for (let page = 1; page <= pageCount; page += 1) {
-    addPageButton(String(page), page, false, page === currentPage);
-  }
-  addPageButton("\u2192", Math.min(pageCount, currentPage + 1), currentPage === pageCount, false, "Página siguiente");
 }
 
 [searchInput, typeFilter, statusFilter, cityFilter, debtFilter].forEach((control) => control.addEventListener("input", () => {
-  currentPage = 1;
   renderTable();
 }));
-pageSize.addEventListener("change", () => { currentPage = 1; renderTable(); });
 function clearFilters() {
   searchInput.value = "";
   typeFilter.value = "";
@@ -77,13 +48,11 @@ function clearFilters() {
 document.querySelector("#reset-filters").addEventListener("click", () => {
   clearFilters();
   summaryFilter = "all";
-  currentPage = 1;
   renderTable();
 });
 summaryButtons.forEach((button) => button.addEventListener("click", () => {
   clearFilters();
   summaryFilter = button.dataset.summaryFilter;
-  currentPage = 1;
   renderTable();
 }));
 
@@ -129,6 +98,24 @@ const detailsModal = document.querySelector("#property-details-modal");
 const detailsGrid = document.querySelector("#property-details-grid");
 const detailsServices = document.querySelector("#property-details-services");
 const detailsTitle = document.querySelector("#property-details-title");
+const detailsServiceSearch = document.querySelector("#property-details-service-search");
+const detailsServiceSummary = document.querySelector("#property-details-service-summary");
+const detailsServicePagination = document.querySelector("#property-details-service-pagination");
+const detailsServicePager = window.createListPaginator(
+  [],
+  detailsServicePagination,
+  detailsServiceSummary,
+  "servicios",
+);
+let detailServiceCards = [];
+detailsServiceSearch.addEventListener("input", () => {
+  const query = detailsServiceSearch.value.trim().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+  detailsServicePager.update(detailServiceCards.filter((card) =>
+    card.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es").includes(query),
+  ));
+});
 const closeDetails = () => {
   detailsModal.classList.remove("open");
   detailsModal.setAttribute("aria-hidden", "true");
@@ -269,6 +256,8 @@ document.querySelectorAll("[data-view-property]").forEach((button) => {
     detailsTitle.textContent = property.alias_nombre;
     detailsGrid.replaceChildren();
     detailsServices.replaceChildren();
+    detailsServiceSearch.value = "";
+    detailServiceCards = [];
 
     [
       ["ID del inmueble", property.id],
@@ -320,8 +309,10 @@ document.querySelectorAll("[data-view-property]").forEach((button) => {
         ].forEach(([label, value]) => appendDetail(card, label, value));
         card.classList.add("details-grid");
         detailsServices.append(card);
+        detailServiceCards.push(card);
       });
     }
+    detailsServicePager.update(detailServiceCards, false);
 
     detailsModal.classList.add("open");
     detailsModal.removeAttribute("aria-hidden");

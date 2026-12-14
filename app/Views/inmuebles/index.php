@@ -39,7 +39,8 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/inmuebles.css') ?>?v=8">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/radio-options.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/modal-forms.css') ?>?v=4">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
@@ -227,9 +228,7 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
         </div>
         <div class="empty" id="empty-state"><?= $inmuebles === [] ? 'Todavía no registraste inmuebles.' : 'No se encontraron inmuebles con esos filtros.' ?></div>
         <footer class="table-footer">
-          <div><span id="result-summary"></span><span class="page-size">&nbsp; Inmuebles por página:
-            <select id="page-size" aria-label="Inmuebles por página"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select>
-          </span></div>
+          <div><span id="result-summary" class="list-pagination-summary" role="status" aria-live="polite"></span></div>
           <nav class="pagination" id="pagination" aria-label="Paginacion"></nav>
         </footer>
       </section>
@@ -341,7 +340,11 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
         </section>
         <section class="details-section" aria-labelledby="property-services-heading">
           <h3 id="property-services-heading">Servicios asociados</h3>
+          <label for="property-details-service-search">Buscar por servicio, proveedor o estado</label>
+          <input id="property-details-service-search" type="search" maxlength="100" autocomplete="off">
+          <p id="property-details-service-summary" class="list-pagination-summary" role="status" aria-live="polite"></p>
           <div class="associated-services" id="property-details-services"></div>
+          <nav id="property-details-service-pagination" class="list-pagination" aria-label="Páginas de servicios asociados al inmueble" hidden></nav>
         </section>
       </div>
       <footer class="modal-actions"><button class="button" id="close-property-details-footer" type="button">Cerrar</button></footer>
@@ -351,6 +354,7 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
   <?= view('partials/confirmation_dialog') ?>
   <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/inmuebles.js') ?>?v=13"></script>
+  <script src="<?= base_url('js/list-pagination.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/list-pagination.js') ?>"></script>
+  <script src="<?= base_url('js/inmuebles.js') ?>?v=14"></script>
 </body>
 </html>

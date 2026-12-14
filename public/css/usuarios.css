@@ -714,6 +714,33 @@
   padding: 18px;
 }
 
+.user-properties-filters {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto;
+  align-items: end;
+  gap: 8px 16px;
+  margin: 18px 0;
+}
+
+.user-properties-filters label {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary, #526579);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.user-properties-filters input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d5dee7;
+  border-radius: 6px;
+}
+
+.user-property-empty[hidden] {
+  display: none;
+}
+
 .user-property-card {
   display: flex;
   min-width: 0;

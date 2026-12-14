@@ -103,27 +103,28 @@ class AdminDashboardModel extends Model
      */
     public function findGlobalMetrics(): array
     {
+        // Joined builders share the connection's alias tracking, so count without resetting each clone.
         $owners = $this->scopeApprovedOwners($this->db->table('usuarios u'));
-        $ownerCount = (clone $owners)->countAllResults();
+        $ownerCount = (clone $owners)->countAllResults(false);
 
         $properties = $this->scopeApprovedOwners(
             $this->db->table('inmuebles i')->join('usuarios u', 'u.id = i.usuario_id')
         );
-        $propertyCount = (clone $properties)->countAllResults();
+        $propertyCount = (clone $properties)->countAllResults(false);
         $activeProperties = (clone $properties)
             ->where('i.estado_actividad', 'Activo')
-            ->countAllResults();
+            ->countAllResults(false);
 
         $associations = $this->scopeApprovedOwners(
             $this->db->table('inmueble_servicios isv')
                 ->join('inmuebles i', 'i.id = isv.inmueble_id')
                 ->join('usuarios u', 'u.id = i.usuario_id')
         );
-        $associationCount = (clone $associations)->countAllResults();
+        $associationCount = (clone $associations)->countAllResults(false);
         $activeAssociations = (clone $associations)
             ->where('isv.estado !=', 'Inactivo')
             ->where('i.estado_actividad !=', 'Inactivo')
-            ->countAllResults();
+            ->countAllResults(false);
 
         $invoices = $this->scopeApprovedOwners(
             $this->db->table('facturas f')
@@ -133,16 +134,16 @@ class AdminDashboardModel extends Model
         );
         $pendingCount = (clone $invoices)
             ->where('f.estado_factura', 'Pendiente')
-            ->countAllResults();
+            ->countAllResults(false);
         $paidCount = (clone $invoices)
             ->where('f.estado_factura', 'Pagada')
-            ->countAllResults();
+            ->countAllResults(false);
 
         $today = (new DateTimeImmutable('today'))->format('Y-m-d');
         $overdueCount = (clone $invoices)
             ->where('f.estado_factura', 'Pendiente')
-            ->where(FacturaModel::FECHA_VENCIMIENTO_EFECTIVA . ' <', $today, false)
-            ->countAllResults();
+            ->where(FacturaModel::FECHA_VENCIMIENTO_EFECTIVA . ' <', $today)
+            ->countAllResults(false);
 
         return [
             'owners' => $ownerCount,
@@ -261,7 +262,13 @@ class AdminDashboardModel extends Model
      *     page_count: int
      * }
      */
-    public function findOverdueInvoiceDetails(int $page = 1, int $perPage = 25): array
+    public function findOverdueInvoiceDetails(
+        int $page = 1,
+        int $perPage = 10,
+        string $search = '',
+        string $from = '',
+        string $to = ''
+    ): array
     {
         $today = new DateTimeImmutable('today');
         $todayString = $today->format('Y-m-d');
@@ -285,9 +292,24 @@ class AdminDashboardModel extends Model
                 ->join('usuarios u', 'u.id = i.usuario_id')
         )
             ->where('f.estado_factura', 'Pendiente')
-            ->where($effectiveDueDate . ' <', $todayString, false);
+            ->where($effectiveDueDate . ' <', $todayString);
+        if ($search !== '') {
+            $query->groupStart()
+                ->like('u.nombre', $search)
+                ->orLike('u.apellido', $search)
+                ->orLike('i.alias_nombre', $search)
+                ->orLike('s.nombre', $search)
+                ->orLike('s.proveedor', $search)
+                ->groupEnd();
+        }
+        if ($from !== '') {
+            $query->where($effectiveDueDate . ' >=', $from);
+        }
+        if ($to !== '') {
+            $query->where($effectiveDueDate . ' <=', $to);
+        }
 
-        $total = (clone $query)->countAllResults();
+        $total = (clone $query)->countAllResults(false);
         $perPage = max(1, $perPage);
         $pageCount = (int) ceil($total / $perPage);
         $page = min(max(1, $page), max(1, $pageCount));
@@ -308,6 +330,246 @@ class AdminDashboardModel extends Model
 
         return [
             'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'page_count' => $pageCount,
+        ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function findAvailableConsumptionYears(): array
+    {
+        $rows = $this->scopeApprovedOwners(
+            $this->db->table('facturas f')
+                ->select('f.periodo_facturacion')
+                ->join('inmueble_servicios isv', 'isv.id = f.inmueble_servicio_id')
+                ->join('inmuebles i', 'i.id = isv.inmueble_id')
+                ->join('usuarios u', 'u.id = i.usuario_id')
+        )
+            ->where('f.consumo_periodo IS NOT NULL', null, false)
+            ->get()
+            ->getResultArray();
+
+        $years = [];
+        foreach ($rows as $row) {
+            $year = (int) substr((string) $row['periodo_facturacion'], 0, 4);
+            if ($year > 0) {
+                $years[$year] = $year;
+            }
+        }
+
+        if ($years === []) {
+            return [(int) date('Y')];
+        }
+
+        rsort($years, SORT_NUMERIC);
+
+        return array_values($years);
+    }
+
+    /**
+     * @return list<array{
+     *     id: int, nombre: string, proveedor: string, unidad: string,
+     *     consumo_total: float, facturas: int,
+     *     inmuebles: list<array{
+     *         id: int, nombre: string, propietario: string,
+     *         consumo: float, facturas: int
+     *     }>
+     * }>
+     */
+    public function findServiceConsumptionByYear(int $year): array
+    {
+        $rows = $this->scopeApprovedOwners(
+            $this->db->table('facturas f')
+                ->select([
+                    's.id AS servicio_id',
+                    's.nombre AS servicio_nombre',
+                    's.proveedor',
+                    's.unidad_medida_std',
+                    'i.id AS inmueble_id',
+                    'i.alias_nombre',
+                    'u.nombre AS propietario_nombre',
+                    'u.apellido AS propietario_apellido',
+                    'SUM(f.consumo_periodo) AS consumo_total',
+                    'COUNT(f.id) AS cantidad_facturas',
+                ])
+                ->join('inmueble_servicios isv', 'isv.id = f.inmueble_servicio_id')
+                ->join('inmuebles i', 'i.id = isv.inmueble_id')
+                ->join('usuarios u', 'u.id = i.usuario_id')
+                ->join('servicios s', 's.id = isv.servicio_id')
+        )
+            ->where('f.consumo_periodo IS NOT NULL', null, false)
+            ->where('f.periodo_facturacion >=', sprintf('%04d-01-01', $year))
+            ->where('f.periodo_facturacion <', sprintf('%04d-01-01', $year + 1))
+            ->groupBy([
+                's.id',
+                's.nombre',
+                's.proveedor',
+                's.unidad_medida_std',
+                'i.id',
+                'i.alias_nombre',
+                'u.nombre',
+                'u.apellido',
+            ])
+            ->orderBy('s.unidad_medida_std', 'ASC')
+            ->orderBy('consumo_total', 'DESC')
+            ->orderBy('s.nombre', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $services = [];
+        foreach ($rows as $row) {
+            $serviceId = (int) $row['servicio_id'];
+            if (! isset($services[$serviceId])) {
+                $services[$serviceId] = [
+                    'id' => $serviceId,
+                    'nombre' => (string) $row['servicio_nombre'],
+                    'proveedor' => (string) $row['proveedor'],
+                    'unidad' => (string) $row['unidad_medida_std'],
+                    'consumo_total' => 0.0,
+                    'facturas' => 0,
+                    'inmuebles' => [],
+                ];
+            }
+
+            $propertyId = (int) $row['inmueble_id'];
+            $propertyConsumption = (float) $row['consumo_total'];
+            $invoiceCount = (int) $row['cantidad_facturas'];
+            $services[$serviceId]['consumo_total'] += $propertyConsumption;
+            $services[$serviceId]['facturas'] += $invoiceCount;
+            $services[$serviceId]['inmuebles'][] = [
+                'id' => $propertyId,
+                'nombre' => (string) $row['alias_nombre'],
+                'propietario' => trim(
+                    (string) $row['propietario_nombre'] . ' ' . (string) $row['propietario_apellido']
+                ),
+                'consumo' => round($propertyConsumption, 3),
+                'facturas' => $invoiceCount,
+            ];
+        }
+
+        foreach ($services as &$service) {
+            $service['consumo_total'] = round($service['consumo_total'], 3);
+            usort($service['inmuebles'], static fn (array $a, array $b): int =>
+                $b['consumo'] <=> $a['consumo'] ?: strcmp($a['nombre'], $b['nombre'])
+            );
+        }
+        unset($service);
+
+        $services = array_values($services);
+        usort($services, static fn (array $a, array $b): int =>
+            strcmp($a['unidad'], $b['unidad'])
+                ?: ($b['consumo_total'] <=> $a['consumo_total'])
+                ?: strcmp($a['nombre'], $b['nombre'])
+        );
+
+        return $services;
+    }
+
+    /**
+     * @return array{
+     *     property: array{id: int, nombre: string, propietario: string},
+     *     invoices: list<array<string, mixed>>,
+     *     total: int, page: int, page_count: int
+     * }|null
+     */
+    public function findPropertyInvoiceHistory(
+        int $propertyId,
+        int $page = 1,
+        int $perPage = 10,
+        array $filters = []
+    ): ?array
+    {
+        $property = $this->scopeApprovedOwners(
+            $this->db->table('inmuebles i')
+                ->select([
+                    'i.id',
+                    'i.alias_nombre',
+                    'u.nombre AS propietario_nombre',
+                    'u.apellido AS propietario_apellido',
+                ])
+                ->join('usuarios u', 'u.id = i.usuario_id')
+        )
+            ->where('i.id', $propertyId)
+            ->get()
+            ->getRowArray();
+
+        if ($property === null) {
+            return null;
+        }
+
+        $query = $this->scopeApprovedOwners(
+            $this->db->table('facturas f')
+                ->select([
+                    'f.id AS factura_id',
+                    'f.periodo_facturacion',
+                    'f.monto_total',
+                    'f.consumo_periodo',
+                    'f.estado_factura',
+                    's.nombre AS servicio_nombre',
+                    's.proveedor',
+                    's.unidad_medida_std AS unidad',
+                ])
+                ->select(FacturaModel::FECHA_VENCIMIENTO_EFECTIVA . ' AS fecha_vencimiento_efectivo', false)
+                ->join('inmueble_servicios isv', 'isv.id = f.inmueble_servicio_id')
+                ->join('inmuebles i', 'i.id = isv.inmueble_id')
+                ->join('usuarios u', 'u.id = i.usuario_id')
+                ->join('servicios s', 's.id = isv.servicio_id')
+        )
+            ->where('i.id', $propertyId);
+
+        $search = trim((string) ($filters['buscar'] ?? ''));
+        if ($search !== '') {
+            $query->groupStart()
+                ->like('s.nombre', $search)
+                ->orLike('s.proveedor', $search)
+                ->orLike('f.periodo_facturacion', $search)
+                ->groupEnd();
+        }
+
+        $effectiveDueDate = FacturaModel::FECHA_VENCIMIENTO_EFECTIVA;
+        $from = (string) ($filters['desde'] ?? '');
+        $to = (string) ($filters['hasta'] ?? '');
+        if ($from !== '') {
+            $query->where($effectiveDueDate . ' >=', $from);
+        }
+        if ($to !== '') {
+            $query->where($effectiveDueDate . ' <=', $to);
+        }
+
+        $status = (string) ($filters['estado'] ?? '');
+        if ($status === 'Pagada') {
+            $query->where('f.estado_factura', 'Pagada');
+        } elseif ($status === 'Vencida') {
+            $query->where('f.estado_factura', 'Pendiente')
+                ->where($effectiveDueDate . ' <', date('Y-m-d'));
+        } elseif ($status === 'Pendiente') {
+            $query->where('f.estado_factura', 'Pendiente')
+                ->where($effectiveDueDate . ' >=', date('Y-m-d'));
+        }
+
+        $total = (clone $query)->countAllResults();
+        $perPage = max(1, $perPage);
+        $pageCount = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pageCount);
+        $invoices = (clone $query)
+            ->orderBy('f.periodo_facturacion', 'DESC')
+            ->orderBy('f.id', 'DESC')
+            ->limit($perPage, ($page - 1) * $perPage)
+            ->get()
+            ->getResultArray();
+
+        return [
+            'property' => [
+                'id' => (int) $property['id'],
+                'nombre' => (string) $property['alias_nombre'],
+                'propietario' => trim(
+                    (string) $property['propietario_nombre'] . ' ' . (string) $property['propietario_apellido']
+                ),
+            ],
+            'invoices' => $invoices,
             'total' => $total,
             'page' => $page,
             'page_count' => $pageCount,

@@ -74,7 +74,7 @@
       const paginationNumbers = document.getElementById("pagination-numbers");
       const previousPage = document.getElementById("previous-page");
       const nextPage = document.getElementById("next-page");
-      const pageSize = 8;
+      const pageSize = 10;
       let currentPage = 1;
 
       function updateCatalog() {

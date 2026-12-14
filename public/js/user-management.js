@@ -9,6 +9,13 @@
   const userRows = Array.from(document.querySelectorAll('#all-users-table [data-user-row]'));
   const noResults = document.getElementById('usersNoResults');
   const visibleCount = document.getElementById('usersVisibleCount');
+  const userPagination = document.getElementById('usersPagination');
+  const userPageSummary = document.getElementById('usersPageSummary');
+  const pendingSearch = document.getElementById('pendingUsersSearch');
+  const pendingRows = Array.from(document.querySelectorAll('#pending-users-table [data-pending-user-row]'));
+  const pendingNoResults = document.getElementById('pendingUsersNoResults');
+  const pendingPagination = document.getElementById('pendingUsersPagination');
+  const pendingPageSummary = document.getElementById('pendingUsersPageSummary');
 
   if (!searchInput || !roleFilter || !statusFilter || !visibleCount) {
     return;
@@ -22,27 +29,38 @@
       .trim();
   }
 
+  const usersPager = window.createListPaginator(userRows, userPagination, userPageSummary, 'usuarios');
+  const pendingPager = window.createListPaginator(
+    pendingRows,
+    pendingPagination,
+    pendingPageSummary,
+    'solicitudes',
+  );
+
   function filterUsers() {
     const query = normalize(searchInput.value);
     const selectedRole = normalize(roleFilter.value);
     const selectedStatus = normalize(statusFilter.value);
-    let visibleUsers = 0;
-
-    userRows.forEach((row) => {
+    const filteredRows = userRows.filter((row) => {
       const matchesSearch = normalize(row.textContent).includes(query);
       const matchesRole = selectedRole === 'all' || normalize(row.dataset.userRole) === selectedRole;
       const matchesStatus = selectedStatus === 'all' || normalize(row.dataset.userStatus) === selectedStatus;
-      const isVisible = matchesSearch && matchesRole && matchesStatus;
-
-      row.hidden = !isVisible;
-      if (isVisible) {
-        visibleUsers++;
-      }
+      return matchesSearch && matchesRole && matchesStatus;
     });
 
-    visibleCount.textContent = String(visibleUsers);
+    usersPager.update(filteredRows);
+    visibleCount.textContent = String(filteredRows.length);
     if (noResults) {
-      noResults.hidden = userRows.length === 0 || visibleUsers > 0;
+      noResults.hidden = userRows.length === 0 || filteredRows.length > 0;
+    }
+  }
+
+  function filterPendingUsers() {
+    const query = normalize(pendingSearch.value);
+    const filteredRows = pendingRows.filter((row) => normalize(row.textContent).includes(query));
+    pendingPager.update(filteredRows);
+    if (pendingNoResults) {
+      pendingNoResults.hidden = pendingRows.length === 0 || filteredRows.length > 0;
     }
   }
 
@@ -57,5 +75,8 @@
   searchInput.addEventListener('input', filterUsers);
   roleFilter.addEventListener('change', filterUsers);
   statusFilter.addEventListener('change', filterUsers);
+  pendingSearch.addEventListener('input', filterPendingUsers);
   resetButtons.forEach((button) => button.addEventListener('click', resetFilters));
+  filterUsers();
+  filterPendingUsers();
 })();

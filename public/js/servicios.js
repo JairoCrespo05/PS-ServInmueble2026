@@ -4,25 +4,58 @@ const categoryFilter = document.querySelector("#filter-category");
 const emptyState = document.querySelector("#empty-state");
 const serviceList = document.querySelector("#service-list");
 
-function filterServices() {
-  const query = searchInput.value.trim().toLocaleLowerCase("es");
-  const category = categoryFilter.value;
-  let visibleCount = 0;
-
+if (searchInput && categoryFilter && emptyState && serviceList) {
+  const normalize = (value) => value.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es")
+    .trim();
+  const servicePager = window.createListPaginator(
+    cards,
+    document.querySelector("#servicePagination"),
+    document.querySelector("#servicePageSummary"),
+    "servicios",
+  );
+  const associationPagers = new Map();
   cards.forEach((card) => {
-    const visible = card.dataset.search.includes(query)
-      && (!category || card.dataset.category === category);
-    card.hidden = !visible;
-    if (visible) visibleCount += 1;
+    const tableWrap = card.querySelector(".association-table-wrap");
+    if (!tableWrap) return;
+    const rows = [...tableWrap.querySelectorAll("[data-service-association]")];
+    associationPagers.set(card, {
+      rows,
+      pager: window.createListPaginator(
+        rows,
+        tableWrap.querySelector(".list-pagination"),
+        tableWrap.querySelector(".list-pagination-summary"),
+        "inmuebles",
+      ),
+    });
   });
 
-  emptyState.classList.toggle("visible", visibleCount === 0);
-  serviceList.hidden = visibleCount === 0;
-}
+  function filterServices() {
+    const query = normalize(searchInput.value);
+    const category = categoryFilter.value;
+    const filteredCards = cards.filter((card) => {
+      const visible = normalize(card.dataset.search).includes(query)
+        && (!category || card.dataset.category === category);
+      const associationData = associationPagers.get(card);
+      if (associationData) {
+        const headerMatches = normalize(card.querySelector(".service-head").textContent).includes(query);
+        const matchingRows = headerMatches || query === ""
+          ? associationData.rows
+          : associationData.rows.filter((row) => normalize(row.textContent).includes(query));
+        associationData.pager.update(matchingRows);
+      }
+      return visible;
+    });
 
-if (searchInput && categoryFilter && emptyState && serviceList) {
+    servicePager.update(filteredCards);
+    emptyState.classList.toggle("visible", filteredCards.length === 0);
+    serviceList.hidden = filteredCards.length === 0;
+  }
+
   searchInput.addEventListener("input", filterServices);
   categoryFilter.addEventListener("change", filterServices);
+  filterServices();
 }
 
 document.querySelectorAll("[data-toggle-associations]").forEach((button) => {

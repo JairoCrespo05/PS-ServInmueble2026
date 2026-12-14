@@ -9,8 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/usuarios.css') ?>?v=3">
+  <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
 </head>
 <body class="user-properties-page">
@@ -59,6 +60,11 @@
             <p>Este usuario todavía no tiene propiedades para mostrar.</p>
           </div>
         <?php else: ?>
+          <div class="user-properties-filters" role="search">
+            <label for="userPropertiesSearch">Buscar inmueble, ubicación o servicio</label>
+            <input id="userPropertiesSearch" type="search" maxlength="100" autocomplete="off">
+            <span id="userPropertiesPageSummary" class="list-pagination-summary" role="status" aria-live="polite"></span>
+          </div>
           <div class="user-property-grid">
             <?php foreach ($properties as $property): ?>
               <?php
@@ -78,7 +84,7 @@
                 );
                 $propertyState = trim((string) ($property['estado'] ?? ''));
               ?>
-              <article class="user-property-card">
+              <article class="user-property-card" data-user-property-card>
                 <header class="user-property-card-header">
                   <div class="user-property-identity">
                     <span class="user-property-icon" aria-hidden="true"><?= esc($propertyIcon) ?></span>
@@ -122,10 +128,10 @@
                   <?php if ($propertyServices === []): ?>
                     <p class="user-property-no-services">Sin servicios asociados.</p>
                   <?php else: ?>
-                    <ul>
+                    <ul data-user-property-services>
                       <?php foreach ($propertyServices as $service): ?>
                         <?php $associationInactive = mb_strtolower(trim((string) $service['estado_asociacion'])) === 'inactivo'; ?>
-                        <li>
+                        <li data-user-property-service-row>
                           <span class="user-property-service-name"><?= esc($service['servicio_nombre']) ?></span>
                           <small><?= esc($service['servicio_tipo'] ?? '') ?> · <?= esc(trim((string) ($service['servicio_categoria'] ?? '')) !== '' ? $service['servicio_categoria'] : 'Sin clasificar') ?></small>
                           <span class="user-property-badge state-color" data-state-domain="vinculo" data-state="<?= $associationInactive ? 'inactivo' : 'activo' ?>">
@@ -137,16 +143,22 @@
                         </li>
                       <?php endforeach ?>
                     </ul>
+                    <p class="list-pagination-summary" role="status" aria-live="polite"></p>
+                    <nav class="list-pagination" aria-label="Páginas de servicios asociados" hidden></nav>
                   <?php endif ?>
                 </section>
               </article>
             <?php endforeach ?>
           </div>
+          <p id="userPropertiesNoResults" class="user-property-empty" hidden>No se encontraron inmuebles con ese criterio.</p>
+          <nav id="userPropertiesPagination" class="list-pagination" aria-label="Páginas de inmuebles del usuario" hidden></nav>
         <?php endif ?>
       </section>
     </main>
   </div>
 
   <script src="<?= base_url('js/home.js') ?>"></script>
+  <script src="<?= base_url('js/list-pagination.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/list-pagination.js') ?>"></script>
+  <script src="<?= base_url('js/user-properties.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/user-properties.js') ?>"></script>
 </body>
 </html>

@@ -10,10 +10,11 @@
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/usuarios.css') ?>?v=6">
-  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>
@@ -50,6 +51,7 @@
   <?= view('partials/confirmation_dialog') ?>
   <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/home.js') ?>"></script>
-  <script src="<?= base_url('js/user-management.js') ?>"></script>
+  <script src="<?= base_url('js/list-pagination.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/list-pagination.js') ?>"></script>
+  <script src="<?= base_url('js/user-management.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/user-management.js') ?>"></script>
 </body>
 </html>

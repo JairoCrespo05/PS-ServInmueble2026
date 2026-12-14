@@ -29,7 +29,7 @@ class Facturas extends BaseController
         'Efectivo',
         'Billetera Virtual',
     ];
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 10;
 
     private function currentUserId(): int
     {
@@ -881,24 +881,27 @@ class Facturas extends BaseController
         $overdueMatches = (clone $overdueSearchQuery)->countAllResults();
         $paidMatches = (clone $paidSearchQuery)->countAllResults();
 
-        $pending = $pendingSearchQuery
-            ->orderBy(FacturaModel::FECHA_VENCIMIENTO_EFECTIVA, 'ASC', false)
-            ->orderBy('f.id', 'DESC')
-            ->get()
-            ->getResultArray();
-        $overdue = $overdueSearchQuery
-            ->orderBy(FacturaModel::FECHA_VENCIMIENTO_EFECTIVA, 'ASC', false)
-            ->orderBy('f.id', 'DESC')
-            ->get()
-            ->getResultArray();
-        $paid = $paidSearchQuery
-            ->orderBy('f.fecha_pago_realizado', 'DESC')
-            ->orderBy('f.id', 'DESC')
-            ->get()
-            ->getResultArray();
-        $pending = $this->addInvoiceDisplayState($pending);
-        $overdue = $this->addInvoiceDisplayState($overdue);
-        $paid = $this->addInvoiceDisplayState($paid);
+        $pendingPage = $this->invoiceReportPage(
+            $pendingSearchQuery,
+            'pendientes_page',
+            FacturaModel::FECHA_VENCIMIENTO_EFECTIVA,
+            'ASC'
+        );
+        $overduePage = $this->invoiceReportPage(
+            $overdueSearchQuery,
+            'vencidas_page',
+            FacturaModel::FECHA_VENCIMIENTO_EFECTIVA,
+            'ASC'
+        );
+        $paidPage = $this->invoiceReportPage(
+            $paidSearchQuery,
+            'pagadas_page',
+            'f.fecha_pago_realizado',
+            'DESC'
+        );
+        $pending = $this->addInvoiceDisplayState($pendingPage['items']);
+        $overdue = $this->addInvoiceDisplayState($overduePage['items']);
+        $paid = $this->addInvoiceDisplayState($paidPage['items']);
         $sumByStatus = function (string $targetStatus, string $amountField) use ($dateFilters, $status): float {
             $query = $this->applyInvoiceDateRange(
                 $this->ownedInvoicesQuery(false),
@@ -940,7 +943,40 @@ class Facturas extends BaseController
             'totalVencido' => $overdueTotal,
             'totalPagado' => $paidTotal,
             'dashboard' => $this->invoiceDashboardData($search, $dateFilters['desde'], $dateFilters['hasta']),
+            'pagePendientes' => $pendingPage,
+            'pageVencidas' => $overduePage,
+            'pagePagadas' => $paidPage,
         ]);
+    }
+
+    /**
+     * @return array{items: list<array<string, mixed>>, page: int, page_count: int, total: int}
+     */
+    private function invoiceReportPage(
+        BaseBuilder $query,
+        string $pageParameter,
+        string $orderField,
+        string $direction
+    ): array {
+        $total = (clone $query)->countAllResults();
+        $pageInput = $this->request->getGet($pageParameter);
+        $page = max(1, is_scalar($pageInput) ? (int) $pageInput : 1);
+        $pageCount = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min($page, $pageCount);
+
+        $items = (clone $query)
+            ->orderBy($orderField, $direction, false)
+            ->orderBy('f.id', 'DESC')
+            ->limit(self::PER_PAGE, ($page - 1) * self::PER_PAGE)
+            ->get()
+            ->getResultArray();
+
+        return [
+            'items' => $items,
+            'page' => $page,
+            'page_count' => $pageCount,
+            'total' => $total,
+        ];
     }
 
     private function amountInCents(string $amount): int
