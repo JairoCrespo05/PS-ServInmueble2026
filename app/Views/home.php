@@ -21,6 +21,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
   <?php endif ?>
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/support-modal.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
 </head>
@@ -108,6 +109,16 @@ foreach ($recentInvoices ?? [] as $invoice) {
         $adminOverdueCount = (int) $adminMetrics['invoices_overdue'];
         $adminPendingCount = (int) $adminMetrics['invoices_pending'];
         $adminPendingOnTimeCount = $adminPendingCount - $adminOverdueCount;
+        $adminOverduePageUrl = static function (int $page) use ($adminOverdueFilters): string {
+            $query = array_filter([
+                'buscar_mora' => $adminOverdueFilters['buscar'],
+                'desde_mora' => $adminOverdueFilters['desde'],
+                'hasta_mora' => $adminOverdueFilters['hasta'],
+            ], static fn (string $value): bool => $value !== '');
+            $query['pagina_mora'] = $page;
+
+            return site_url('home') . '?' . http_build_query($query) . '#overdue-invoices';
+        };
         ?>
 
         <section class="admin-metric-grid" aria-label="Indicadores globales del sistema">
@@ -218,7 +229,13 @@ foreach ($recentInvoices ?? [] as $invoice) {
           <p id="adminConsumptionStatus" class="admin-chart-status admin-consumption-status" role="status" aria-live="polite">
             Cargando consumos del año <?= esc((string) $adminConsumptionYear) ?>…
           </p>
+          <div class="admin-consumption-filters" role="search">
+            <label for="adminConsumptionSearch">Buscar servicio, proveedor, unidad, inmueble o propietario</label>
+            <input id="adminConsumptionSearch" type="search" maxlength="100" autocomplete="off">
+            <span id="adminConsumptionResultCount" aria-live="polite"></span>
+          </div>
           <div id="adminConsumptionServices" class="admin-consumption-services"></div>
+          <nav id="adminConsumptionPagination" class="list-pagination" aria-label="Páginas de consumos anuales" hidden></nav>
           <button type="button" class="admin-chart-retry" id="adminConsumptionRetry" hidden>Reintentar</button>
         </section>
 
@@ -287,6 +304,28 @@ foreach ($recentInvoices ?? [] as $invoice) {
             </div>
             <span class="admin-overdue-count"><?= esc((string) $adminOverdueInvoices['total']) ?> registros</span>
           </div>
+          <form class="admin-overdue-filters" method="get" action="<?= site_url('home') ?>">
+            <label>
+              <span>Buscar propietario, inmueble o servicio</span>
+              <input type="search" name="buscar_mora" maxlength="100" value="<?= esc($adminOverdueFilters['buscar'], 'attr') ?>">
+            </label>
+            <label>
+              <span>Vencimiento desde</span>
+              <input type="date" name="desde_mora" value="<?= esc($adminOverdueFilters['desde'], 'attr') ?>">
+            </label>
+            <label>
+              <span>Vencimiento hasta</span>
+              <input type="date" name="hasta_mora" value="<?= esc($adminOverdueFilters['hasta'], 'attr') ?>">
+            </label>
+            <div class="admin-overdue-filter-actions">
+              <button type="submit">Buscar</button>
+              <a href="<?= esc(site_url('home#overdue-invoices'), 'attr') ?>">Limpiar</a>
+            </div>
+            <span class="admin-overdue-state-note">Estado incluido: Pendiente vencida</span>
+          </form>
+          <?php if ($adminOverdueFilters['errores'] !== []): ?>
+            <p class="admin-overdue-filter-error" role="alert"><?= esc(implode(' ', $adminOverdueFilters['errores'])) ?></p>
+          <?php endif ?>
           <div class="admin-overdue-table-wrapper">
             <table class="admin-overdue-table">
               <thead>
@@ -325,11 +364,11 @@ foreach ($recentInvoices ?? [] as $invoice) {
           <?php if ($adminOverduePageCount > 1): ?>
             <nav class="admin-overdue-pagination" aria-label="Paginación de facturas vencidas">
               <?php if ($adminOverduePage > 1): ?>
-                <a href="<?= esc(site_url('home?pagina_mora=' . ($adminOverduePage - 1) . '#overdue-invoices'), 'attr') ?>">Anterior</a>
+                <a href="<?= esc($adminOverduePageUrl($adminOverduePage - 1), 'attr') ?>">Anterior</a>
               <?php endif ?>
               <span>Página <?= esc((string) $adminOverduePage) ?> de <?= esc((string) $adminOverduePageCount) ?></span>
               <?php if ($adminOverduePage < $adminOverduePageCount): ?>
-                <a href="<?= esc(site_url('home?pagina_mora=' . ($adminOverduePage + 1) . '#overdue-invoices'), 'attr') ?>">Siguiente</a>
+                <a href="<?= esc($adminOverduePageUrl($adminOverduePage + 1), 'attr') ?>">Siguiente</a>
               <?php endif ?>
             </nav>
           <?php endif ?>
@@ -349,7 +388,33 @@ foreach ($recentInvoices ?? [] as $invoice) {
             <button type="button" id="adminInvoiceHistoryClose" class="admin-dialog-close">Cerrar</button>
           </div>
           <p id="adminInvoiceHistoryStatus" role="status" aria-live="polite"></p>
+          <form id="adminInvoiceHistoryFilters" class="admin-invoice-history-filters">
+            <label>
+              <span>Buscar por servicio, proveedor o período</span>
+              <input id="adminInvoiceHistorySearch" type="search" maxlength="100">
+            </label>
+            <label>
+              <span>Estado</span>
+              <select id="adminInvoiceHistoryState">
+                <option value="">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Vencida">Vencida</option>
+                <option value="Pagada">Pagada</option>
+              </select>
+            </label>
+            <label>
+              <span>Vencimiento desde</span>
+              <input id="adminInvoiceHistoryFrom" type="date">
+            </label>
+            <label>
+              <span>Vencimiento hasta</span>
+              <input id="adminInvoiceHistoryTo" type="date">
+            </label>
+            <button type="submit">Buscar</button>
+            <button type="reset" id="adminInvoiceHistoryReset">Limpiar</button>
+          </form>
           <div id="adminInvoiceHistoryContent" class="admin-overdue-table-wrapper" hidden></div>
+          <nav id="adminInvoiceHistoryPagination" class="admin-overdue-pagination list-pagination" aria-label="Paginación del historial de facturas" hidden></nav>
           <button type="button" id="adminInvoiceHistoryRetry" class="admin-chart-retry" hidden>Reintentar</button>
         </dialog>
 
@@ -412,6 +477,10 @@ foreach ($recentInvoices ?? [] as $invoice) {
               <span class="admin-summary-result-count" id="adminSummaryResultCount" aria-live="polite"></span>
             </div>
             <div class="admin-summary-filters" role="group" aria-label="Filtros del listado de inmuebles">
+              <label>
+                <span>Buscar inmueble, propietario o servicio</span>
+                <input id="adminSummarySearch" type="search" maxlength="100" autocomplete="off">
+              </label>
               <label>
                 <span>Tipo de servicio</span>
                 <select id="adminSummaryServiceFilter">
@@ -479,9 +548,9 @@ foreach ($recentInvoices ?? [] as $invoice) {
                         <?php if ($property['servicios'] === []): ?>
                           Sin servicios asociados.
                         <?php else: ?>
-                          <ul>
+                          <ul data-summary-services>
                             <?php foreach ($property['servicios'] as $service): ?>
-                              <li data-service-category="<?= esc(mb_strtolower(trim((string) ($service['categoria'] ?? ''))), 'attr') ?>">
+                              <li data-summary-service-row data-service-category="<?= esc(mb_strtolower(trim((string) ($service['categoria'] ?? ''))), 'attr') ?>">
                                 <?= esc($service['nombre']) ?>
                                 <?php if ($service['categoria'] !== null): ?>· <?= esc($service['categoria']) ?><?php endif ?>
                                 — <?= mb_strtolower(trim((string) $service['estado'])) === 'inactivo' ? 'De baja' : 'Vigente' ?>
@@ -489,6 +558,8 @@ foreach ($recentInvoices ?? [] as $invoice) {
                               </li>
                             <?php endforeach ?>
                           </ul>
+                          <p class="list-pagination-summary" role="status" aria-live="polite"></p>
+                          <nav class="list-pagination" aria-label="Páginas de servicios del inmueble" hidden></nav>
                         <?php endif ?>
                       </td>
                     </tr>
@@ -500,6 +571,8 @@ foreach ($recentInvoices ?? [] as $invoice) {
               </tbody>
             </table>
           </div>
+          <p id="adminSummaryPageSummary" class="list-pagination-summary" role="status" aria-live="polite"></p>
+          <nav id="adminSummaryPagination" class="list-pagination" aria-label="Páginas de inmuebles y servicios relacionados" hidden></nav>
         </section>
       <?php else: ?>
 
@@ -941,6 +1014,11 @@ foreach ($recentInvoices ?? [] as $invoice) {
             </div>
           </div>
         </div>
+        <div class="consumption-report-service-filter">
+          <label for="consumptionServiceSearch">Buscar servicio, proveedor o unidad</label>
+          <input id="consumptionServiceSearch" type="search" maxlength="100" autocomplete="off">
+          <span id="consumptionServiceResultCount" role="status" aria-live="polite"></span>
+        </div>
         <p id="consumptionReportStatus" class="consumption-report-status" role="status" aria-live="polite">
           Cargando el informe de consumo…
         </p>
@@ -952,6 +1030,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
           hidden
         >Asociar un servicio</a>
         <div id="consumptionReportContent" class="consumption-report-services" hidden></div>
+        <nav id="consumptionReportPagination" class="list-pagination" aria-label="Páginas de consumos por servicio" hidden></nav>
         <p class="consumption-report-note">
           Los períodos sin consumo registrado aparecen como “Sin datos”; no se interpretan como cero.
           La comparación suma los consumos de las facturas por período de facturación y conserva la unidad
@@ -980,6 +1059,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
 
   <?= view('partials/support_modal') ?>
   <!-- ================= JAVASCRIPT VANILLA PURO ================= -->
+  <script src="<?= base_url('js/list-pagination.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/list-pagination.js') ?>"></script>
   <script src="<?= base_url('js/home.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/home.js') ?>"></script>
   <?php if ($isAdministrator): ?>
     <script src="<?= base_url('js/admin-dashboard.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/admin-dashboard.js') ?>"></script>

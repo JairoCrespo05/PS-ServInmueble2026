@@ -405,6 +405,31 @@
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
+    .admin-summary-filters input[type="search"] {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: 39px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      outline: 0;
+      padding: 0 11px;
+      background: #EEF3F7;
+      color: var(--color-text-body);
+      font: 11px var(--font-body);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .admin-summary-filters input[type="search"]:hover {
+      background: #E8EFF5;
+    }
+
+    .admin-summary-filters input[type="search"]:focus-visible {
+      border-color: var(--color-primary-medium);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(36, 91, 134, 0.1);
+    }
+
     .admin-summary-filters select:hover {
       background: #E8EFF5;
     }
@@ -2144,3 +2169,38 @@
     .consumption-report-bar[title] {
       cursor: help;
     }
+.consumption-report-service-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 7px 12px;
+  margin: 14px 0;
+}
+
+.consumption-report-service-filter label {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.consumption-report-service-filter input {
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid #d5e0e8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  color: var(--color-text-body);
+  font: 12px var(--font-body);
+}
+
+.consumption-report-service-filter span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.consumption-report-service-filter input:focus-visible {
+  outline: 3px solid rgb(36 91 134 / 20%);
+  outline-offset: 2px;
+}

@@ -10,11 +10,15 @@
   const emptyAction = document.getElementById('consumptionReportEmptyAction');
   const content = document.getElementById('consumptionReportContent');
   const retryButton = document.getElementById('consumptionReportRetry');
+  const serviceSearch = document.getElementById('consumptionServiceSearch');
+  const serviceResultCount = document.getElementById('consumptionServiceResultCount');
+  const servicePagination = document.getElementById('consumptionReportPagination');
   const monthLabels = [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
     'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
   ];
   let latestRequest = 0;
+  let currentReport = null;
 
   function formatConsumption(value, unit) {
     if (value === null || !Number.isFinite(value)) return 'Sin datos';
@@ -163,9 +167,30 @@
 
   function renderReport(report) {
     content.replaceChildren();
-    report.services.forEach(function (service) {
+    const query = serviceSearch.value.trim().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+    const services = report.services.filter(function (service) {
+      return [service.nombre, service.proveedor, service.unidad].join(' ')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
+        .includes(query);
+    });
+    services.forEach(function (service) {
       content.appendChild(renderServiceChart(service, report.years));
     });
+    window.createListPaginator(
+      Array.from(content.children),
+      servicePagination,
+      serviceResultCount,
+      'servicios',
+    ).update(Array.from(content.children), false);
+    if (services.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'consumption-report-empty';
+      empty.textContent = 'No hay servicios que coincidan con la búsqueda.';
+      content.appendChild(empty);
+      serviceResultCount.textContent = 'Mostrando 0 servicios';
+      servicePagination.hidden = true;
+    }
     content.hidden = false;
     content.classList.remove('is-animating');
     requestAnimationFrame(function () {
@@ -218,7 +243,8 @@
         return;
       }
 
-      renderReport(result.report);
+      currentReport = result.report;
+      renderReport(currentReport);
       const hasConsumption = result.report.services.some(function (service) {
         return service.annual.current !== null || service.annual.comparison !== null;
       });
@@ -255,5 +281,8 @@
     loadReport(false);
   });
   retryButton.addEventListener('click', function () { loadReport(false); });
+  serviceSearch.addEventListener('input', function () {
+    if (currentReport !== null) renderReport(currentReport);
+  });
   loadReport(false);
 })();

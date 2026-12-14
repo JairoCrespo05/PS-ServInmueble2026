@@ -63,14 +63,33 @@
         const serviceTypeFilter = document.getElementById('adminSummaryServiceFilter');
         const propertyStateFilter = document.getElementById('adminSummaryPropertyStateFilter');
         const accountStateFilter = document.getElementById('adminSummaryAccountStateFilter');
+        const searchInput = document.getElementById('adminSummarySearch');
         const resetFilters = document.getElementById('adminSummaryResetFilters');
-        const resultCount = document.getElementById('adminSummaryResultCount');
+        const resultCount = document.getElementById('adminSummaryPageSummary');
+        const pagination = document.getElementById('adminSummaryPagination');
         const noResultsRow = document.getElementById('adminSummaryNoResults');
         const rows = Array.from(propertySummaryTable.querySelectorAll('tbody tr[data-summary-row]'));
+        const paginator = window.createListPaginator(rows, pagination, resultCount, 'inmuebles');
+        const servicePagers = new Map();
+        rows.forEach(row => {
+          const list = row.querySelector('[data-summary-services]');
+          if (!list) return;
+          const serviceRows = Array.from(list.querySelectorAll('[data-summary-service-row]'));
+          servicePagers.set(row, {
+            rows: serviceRows,
+            pager: window.createListPaginator(
+              serviceRows,
+              row.querySelector('.list-pagination'),
+              row.querySelector('.list-pagination-summary'),
+              'servicios',
+            ),
+          });
+        });
 
         function applySummaryFilters() {
-          let visibleCount = 0;
-          rows.forEach(row => {
+          const query = searchInput.value.trim().normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+          const matchingRows = rows.filter(row => {
             const matchesServiceType = !serviceTypeFilter.value
               || Array.from(row.querySelectorAll('[data-service-category]'))
                 .some(service => service.dataset.serviceCategory === serviceTypeFilter.value);
@@ -78,20 +97,33 @@
               || row.dataset.propertyState === propertyStateFilter.value;
             const matchesAccountState = !accountStateFilter.value
               || row.dataset.accountState === accountStateFilter.value;
-            const isVisible = matchesServiceType && matchesPropertyState && matchesAccountState;
-
-            row.hidden = !isVisible;
-            if (isVisible) visibleCount++;
+            const matchesSearch = row.textContent.normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').includes(query);
+            const serviceData = servicePagers.get(row);
+            if (serviceData) {
+              const propertyText = Array.from(row.cells).slice(0, 4)
+                .map(cell => cell.textContent).join(' ').normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+              const propertyMatches = propertyText.includes(query);
+              const matchingServices = propertyMatches || query === ''
+                ? serviceData.rows
+                : serviceData.rows.filter(service => service.textContent.normalize('NFD')
+                  .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').includes(query));
+              serviceData.pager.update(matchingServices);
+            }
+            return matchesServiceType && matchesPropertyState && matchesAccountState && matchesSearch;
           });
 
-          noResultsRow.hidden = visibleCount > 0 || rows.length === 0;
-          resultCount.textContent = `Mostrando ${visibleCount} de ${rows.length} inmuebles`;
+          paginator.update(matchingRows);
+          noResultsRow.hidden = matchingRows.length > 0 || rows.length === 0;
         }
 
-        [serviceTypeFilter, propertyStateFilter, accountStateFilter].forEach(filter => {
+        [searchInput, serviceTypeFilter, propertyStateFilter, accountStateFilter].forEach(filter => {
           filter.addEventListener('change', applySummaryFilters);
+          filter.addEventListener('input', applySummaryFilters);
         });
         resetFilters.addEventListener('click', function() {
+          searchInput.value = '';
           serviceTypeFilter.value = '';
           propertyStateFilter.value = '';
           accountStateFilter.value = '';

@@ -26,3 +26,5 @@ Este directorio contiene una versión detallada por historia de usuario del proy
 | HU-20 | [Comparar gastos entre inmuebles](./HU-20-comparar-gastos-entre-inmuebles.md) | Consultas, métricas e informes | Final |
 | HU-21 | [Mantener mi perfil personal](./HU-21-mantener-mi-perfil-personal.md) | Consultas, métricas e informes | Cursada |
 | HU-22 | [Auditar el estado general de la plataforma](./HU-22-auditar-el-estado-general-de-la-plataforma.md) | Consultas, métricas e informes | Final |
+
+Los criterios transversales de búsqueda y paginación para estas historias están en el [complemento de paginación y búsqueda](./complemento-paginacion-y-busqueda.md).

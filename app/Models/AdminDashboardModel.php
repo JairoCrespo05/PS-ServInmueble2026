@@ -260,7 +260,13 @@ class AdminDashboardModel extends Model
      *     page_count: int
      * }
      */
-    public function findOverdueInvoiceDetails(int $page = 1, int $perPage = 25): array
+    public function findOverdueInvoiceDetails(
+        int $page = 1,
+        int $perPage = 10,
+        string $search = '',
+        string $from = '',
+        string $to = ''
+    ): array
     {
         $today = new DateTimeImmutable('today');
         $todayString = $today->format('Y-m-d');
@@ -285,6 +291,21 @@ class AdminDashboardModel extends Model
         )
             ->where('f.estado_factura', 'Pendiente')
             ->where($effectiveDueDate . ' <', $todayString);
+        if ($search !== '') {
+            $query->groupStart()
+                ->like('u.nombre', $search)
+                ->orLike('u.apellido', $search)
+                ->orLike('i.alias_nombre', $search)
+                ->orLike('s.nombre', $search)
+                ->orLike('s.proveedor', $search)
+                ->groupEnd();
+        }
+        if ($from !== '') {
+            $query->where($effectiveDueDate . ' >=', $from);
+        }
+        if ($to !== '') {
+            $query->where($effectiveDueDate . ' <=', $to);
+        }
 
         $total = (clone $query)->countAllResults(false);
         $perPage = max(1, $perPage);
@@ -448,10 +469,16 @@ class AdminDashboardModel extends Model
     /**
      * @return array{
      *     property: array{id: int, nombre: string, propietario: string},
-     *     invoices: list<array<string, mixed>>
+     *     invoices: list<array<string, mixed>>,
+     *     total: int, page: int, page_count: int
      * }|null
      */
-    public function findPropertyInvoiceHistory(int $propertyId): ?array
+    public function findPropertyInvoiceHistory(
+        int $propertyId,
+        int $page = 1,
+        int $perPage = 10,
+        array $filters = []
+    ): ?array
     {
         $property = $this->scopeApprovedOwners(
             $this->db->table('inmuebles i')
@@ -471,7 +498,7 @@ class AdminDashboardModel extends Model
             return null;
         }
 
-        $invoices = $this->scopeApprovedOwners(
+        $query = $this->scopeApprovedOwners(
             $this->db->table('facturas f')
                 ->select([
                     'f.id AS factura_id',
@@ -489,9 +516,46 @@ class AdminDashboardModel extends Model
                 ->join('usuarios u', 'u.id = i.usuario_id')
                 ->join('servicios s', 's.id = isv.servicio_id')
         )
-            ->where('i.id', $propertyId)
+            ->where('i.id', $propertyId);
+
+        $search = trim((string) ($filters['buscar'] ?? ''));
+        if ($search !== '') {
+            $query->groupStart()
+                ->like('s.nombre', $search)
+                ->orLike('s.proveedor', $search)
+                ->orLike('f.periodo_facturacion', $search)
+                ->groupEnd();
+        }
+
+        $effectiveDueDate = FacturaModel::FECHA_VENCIMIENTO_EFECTIVA;
+        $from = (string) ($filters['desde'] ?? '');
+        $to = (string) ($filters['hasta'] ?? '');
+        if ($from !== '') {
+            $query->where($effectiveDueDate . ' >=', $from);
+        }
+        if ($to !== '') {
+            $query->where($effectiveDueDate . ' <=', $to);
+        }
+
+        $status = (string) ($filters['estado'] ?? '');
+        if ($status === 'Pagada') {
+            $query->where('f.estado_factura', 'Pagada');
+        } elseif ($status === 'Vencida') {
+            $query->where('f.estado_factura', 'Pendiente')
+                ->where($effectiveDueDate . ' <', date('Y-m-d'));
+        } elseif ($status === 'Pendiente') {
+            $query->where('f.estado_factura', 'Pendiente')
+                ->where($effectiveDueDate . ' >=', date('Y-m-d'));
+        }
+
+        $total = (clone $query)->countAllResults();
+        $perPage = max(1, $perPage);
+        $pageCount = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pageCount);
+        $invoices = (clone $query)
             ->orderBy('f.periodo_facturacion', 'DESC')
             ->orderBy('f.id', 'DESC')
+            ->limit($perPage, ($page - 1) * $perPage)
             ->get()
             ->getResultArray();
 
@@ -504,6 +568,9 @@ class AdminDashboardModel extends Model
                 ),
             ],
             'invoices' => $invoices,
+            'total' => $total,
+            'page' => $page,
+            'page_count' => $pageCount,
         ];
     }
 

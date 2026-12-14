@@ -238,3 +238,36 @@ Las decisiones anteriores se confirmaron para implementar esta HU el 25/11/2026.
 | Conocer el porcentaje y detalle coherente de mora | RF-HU18-03, RF-HU18-05 | CP-HU18-03, CP-HU18-05; `AdminDashboardModel::findGlobalMetrics()` y `findOverdueInvoiceDetails()`; `AdminDashboardMetricsTest::testAdministratorDashboardConsolidatesApprovedOwnerMetricsAndOverdueInvoices` |
 | Comparar altas por año y tipo de registro | RF-HU18-04 | CP-HU18-04 |
 | Entender estados vacíos y fallas | RF-HU18-06 | CP-HU18-06 |
+
+### Complemento confirmado — Paginación y búsqueda (12/12/2026)
+
+El detalle de facturas vencidas y el consumo anual presentan como máximo diez elementos por página. El detalle global admite búsqueda por propietario, inmueble y servicio, además de rango de vencimiento. Su estado permanece restringido a “Pendiente vencida”, tal como establece RF-HU18-05. El historial modal de facturas admite búsqueda por servicio, proveedor o período, filtro por estado y rango de vencimiento; también pagina diez facturas y conserva la autorización administrativa.
+
+#### CP-HU18-08 — Filtrar detalle global sin alterar su alcance
+
+```gherkin
+Dado un administrador y facturas pendientes vencidas de varios propietarios
+Cuando busca por propietario o aplica fechas de vencimiento
+Entonces obtiene solo las coincidencias, en páginas de hasta diez filas
+Y el total corresponde a los filtros aplicados
+Y ninguna factura pagada ni pendiente no vencida aparece en este detalle
+```
+
+#### CP-HU18-09 — Buscar y paginar el historial modal
+
+```gherkin
+Dado un administrador que abre el historial de un inmueble con más de diez facturas
+Cuando busca por servicio, proveedor o período, filtra el estado o el vencimiento
+Entonces el diálogo muestra hasta diez facturas coincidentes por página
+Y permite navegar los resultados sin perder los filtros
+Y una cuenta sin rol de Administrador no obtiene ese historial
+```
+
+#### CP-HU18-10 — Buscar y paginar consumos anuales
+
+```gherkin
+Dado un administrador que consulta un año con múltiples servicios e inmuebles
+Cuando busca por servicio, proveedor, unidad, inmueble o propietario
+Entonces ve hasta diez servicios por página y hasta diez inmuebles por servicio
+Y cada consumo conserva su unidad de medida
+```

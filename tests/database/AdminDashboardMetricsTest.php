@@ -225,6 +225,76 @@ final class AdminDashboardMetricsTest extends CIUnitTestCase
         $notFoundHistory->assertStatus(404);
     }
 
+    public function testOverdueDetailsAndAnnualInvoiceHistoryUseTenRowsAndKeepFilters(): void
+    {
+        $adminId = $this->createUser('dashboard-pagination-admin@example.test', 'Admin', 'Paginación', RolModel::ROLE_ADMINISTRATOR);
+        $ownerId = $this->createUser('dashboard-pagination-owner@example.test', 'Ana', 'Paginación', RolModel::ROLE_OWNER);
+        $associationId = $this->createAssociation(
+            $ownerId,
+            'Casa con muchas facturas',
+            'Electricidad',
+            'Luz de Prueba',
+            '2025-01-01 10:00:00'
+        );
+        $today = new DateTimeImmutable('today');
+
+        for ($month = 1; $month <= 12; $month++) {
+            $invoiceId = $this->createInvoice(
+                $associationId,
+                sprintf('2025-%02d-01', $month),
+                'Pendiente'
+            );
+            $this->setDueDates($invoiceId, $today->modify('-' . $month . ' days'));
+        }
+
+        $dashboard = new AdminDashboardModel();
+        $firstPage = $dashboard->findOverdueInvoiceDetails(1);
+        $secondPage = $dashboard->findOverdueInvoiceDetails(2);
+        $filteredPage = $dashboard->findOverdueInvoiceDetails(
+            1,
+            10,
+            'Ana',
+            $today->modify('-5 days')->format('Y-m-d'),
+            $today->modify('-3 days')->format('Y-m-d')
+        );
+        $propertyId = $this->propertyId($associationId);
+        $historyPage = $dashboard->findPropertyInvoiceHistory($propertyId, 2);
+        $filteredHistory = $dashboard->findPropertyInvoiceHistory($propertyId, 1, 10, [
+            'buscar' => 'Electricidad',
+            'estado' => 'Vencida',
+            'desde' => $today->modify('-5 days')->format('Y-m-d'),
+            'hasta' => $today->modify('-3 days')->format('Y-m-d'),
+        ]);
+
+        $this->assertSame(12, $firstPage['total']);
+        $this->assertCount(10, $firstPage['items']);
+        $this->assertSame(2, $secondPage['page']);
+        $this->assertCount(2, $secondPage['items']);
+        $this->assertSame(3, $filteredPage['total']);
+        $this->assertSame(12, $historyPage['total']);
+        $this->assertCount(2, $historyPage['invoices']);
+        $this->assertSame(3, $filteredHistory['total']);
+        $this->assertCount(3, $filteredHistory['invoices']);
+
+        $response = $this->withSession(['user_id' => $adminId])
+            ->get('admin/inmuebles/' . $propertyId . '/facturas?page=2&estado=Vencida&buscar=Electricidad');
+        $response->assertStatus(200);
+        $responseData = json_decode($response->response()->getBody(), true);
+        $this->assertSame(12, $responseData['total']);
+        $this->assertCount(2, $responseData['invoices']);
+
+        $invalidFilter = $this->withSession(['user_id' => $adminId])
+            ->get('admin/inmuebles/' . $propertyId . '/facturas?desde=2025-02-31');
+        $invalidFilter->assertStatus(400);
+
+        $filteredDashboard = $this->withSession(['user_id' => $adminId])
+            ->get('home?buscar_mora=Ana&desde_mora=' . $today->modify('-5 days')->format('Y-m-d')
+                . '&hasta_mora=' . $today->modify('-3 days')->format('Y-m-d'));
+        $filteredDashboard->assertStatus(200);
+        $filteredDashboard->assertSee('3 registros');
+        $filteredDashboard->assertSee('Casa con muchas facturas');
+    }
+
     private function createUser(
         string $email,
         string $firstName,

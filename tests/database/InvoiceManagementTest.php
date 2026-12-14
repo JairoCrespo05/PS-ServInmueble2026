@@ -560,6 +560,40 @@ final class InvoiceManagementTest extends CIUnitTestCase
         $noResults->assertSee('$ 1.200,00');
     }
 
+    public function testInvoiceListsAndEachReportStateShowAtMostTenRowsPerPage(): void
+    {
+        $ownerId = $this->createOwner('invoice-pagination-owner@example.test');
+        $associationId = $this->createServiceAssociation($ownerId, 'Casa Facturas Paginadas');
+        $futureDueDate = (new DateTimeImmutable('today'))->modify('+30 days');
+
+        for ($month = 1; $month <= 12; $month++) {
+            $invoiceId = $this->createInvoice(
+                $associationId,
+                sprintf('2025-%02d-01', $month),
+                'Pendiente',
+                '100.00'
+            );
+            $this->setInvoiceDueDates($invoiceId, $futureDueDate);
+        }
+
+        $invoicePage = $this->withSession(['user_id' => $ownerId])
+            ->get('facturas?buscar=Casa%20Facturas%20Paginadas&estado=Pendiente&page=2');
+        $invoicePage->assertStatus(200);
+        $invoicePage->assertSee('Mostrando 2 de 12 resultados');
+        preg_match('/<section class="service-card invoice-list-card".*?<tbody>(.*?)<\/tbody>/s', $invoicePage->response()->getBody(), $invoiceRows);
+        preg_match_all('/<tr>/', $invoiceRows[1] ?? '', $invoiceMatches);
+        $this->assertCount(2, $invoiceMatches[0]);
+
+        $reportPage = $this->withSession(['user_id' => $ownerId])
+            ->get('facturas/informe?buscar=Casa%20Facturas%20Paginadas&estado=Pendiente&pendientes_page=2');
+        $reportPage->assertStatus(200);
+        $reportPage->assertSee('Página 2 de 2');
+        $reportPage->assertSee('href="' . site_url('facturas/informe?buscar=Casa+Facturas+Paginadas&estado=Pendiente&pendientes_page=1#pending-invoices-title') . '"');
+        preg_match('/aria-label="Listado de facturas pendientes".*?<tbody>(.*?)<\/tbody>/s', $reportPage->response()->getBody(), $reportRows);
+        preg_match_all('/<tr>/', $reportRows[1] ?? '', $reportMatches);
+        $this->assertCount(2, $reportMatches[0]);
+    }
+
     public function testOwnerCanRegisterFullPaymentAndInvoiceBecomesPaid(): void
     {
         $ownerId = $this->createOwner('invoice-payment-owner@example.test');

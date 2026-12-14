@@ -250,6 +250,6 @@ $formatError = static fn (string $field): string => isset($errors[$field])
   <?= view('partials/confirmation_dialog') ?>
   <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=2"></script>
+  <script src="<?= base_url('js/tipos-servicio.js') ?>?v=3"></script>
 </body>
 </html>

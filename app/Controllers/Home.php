@@ -9,9 +9,12 @@ use App\Models\OwnerDashboardModel;
 use App\Models\RolModel;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\HTTP\ResponseInterface;
+use DateTimeImmutable;
 
 class Home extends BaseController
 {
+    private const ADMIN_OVERDUE_PER_PAGE = 10;
+
     public function home(): string|ResponseInterface
     {
         $user = [
@@ -27,6 +30,7 @@ class Home extends BaseController
         }
 
         if ($user['role'] === RolModel::ROLE_ADMINISTRATOR) {
+            $overdueFilters = $this->adminOverdueFilters();
             $overduePageInput = $this->request->getGet('pagina_mora');
             $overduePage = is_string($overduePageInput) && ctype_digit($overduePageInput)
                 ? max(1, (int) $overduePageInput)
@@ -47,7 +51,14 @@ class Home extends BaseController
                     'adminChartYears'      => $chartYears,
                     'adminChartYear'       => $chartYear,
                     'adminChartData'       => $dashboard->findMonthlyChartData($chartYear, $chartMetric),
-                    'adminOverdueInvoices' => $dashboard->findOverdueInvoiceDetails($overduePage),
+                    'adminOverdueInvoices' => $dashboard->findOverdueInvoiceDetails(
+                        $overduePage,
+                        self::ADMIN_OVERDUE_PER_PAGE,
+                        $overdueFilters['buscar'],
+                        $overdueFilters['desde'],
+                        $overdueFilters['hasta']
+                    ),
+                    'adminOverdueFilters' => $overdueFilters,
                     'adminConsumptionYears' => $consumptionYears,
                     'adminConsumptionYear' => $consumptionYear,
                 ];
@@ -247,8 +258,38 @@ class Home extends BaseController
 
     public function adminPropertyInvoiceHistory(int $propertyId): ResponseInterface
     {
+        $page = $this->getPositiveIntegerQueryParameter('page', 1);
+        $statusInput = $this->request->getGet('estado');
+        $status = is_string($statusInput) ? trim($statusInput) : '';
+        $searchInput = $this->request->getGet('buscar');
+        $search = is_scalar($searchInput) ? mb_substr(trim((string) $searchInput), 0, 100) : '';
+        $from = $this->readOptionalDate('desde');
+        $to = $this->readOptionalDate('hasta');
+
+        if (
+            $page === false
+            || $from === false
+            || $to === false
+            || ($from !== '' && $to !== '' && $from > $to)
+            || ! in_array($status, ['', 'Pendiente', 'Vencida', 'Pagada'], true)
+        ) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON(['error' => 'Los filtros del historial de facturas no son válidos.']);
+        }
+
         try {
-            $history = (new AdminDashboardModel())->findPropertyInvoiceHistory($propertyId);
+            $history = (new AdminDashboardModel())->findPropertyInvoiceHistory(
+                $propertyId,
+                $page,
+                self::ADMIN_OVERDUE_PER_PAGE,
+                [
+                    'buscar' => $search,
+                    'estado' => $status,
+                    'desde' => $from,
+                    'hasta' => $to,
+                ]
+            );
             if ($history === null) {
                 return $this->response
                     ->setStatusCode(404)
@@ -279,6 +320,58 @@ class Home extends BaseController
         }
 
         return (int) $input;
+    }
+
+    /**
+     * @return array{buscar: string, desde: string, hasta: string, errores: list<string>}
+     */
+    private function adminOverdueFilters(): array
+    {
+        $searchInput = $this->request->getGet('buscar_mora');
+        $search = is_scalar($searchInput) ? mb_substr(trim((string) $searchInput), 0, 100) : '';
+        $from = $this->readOptionalDate('desde_mora');
+        $to = $this->readOptionalDate('hasta_mora');
+        $errors = [];
+
+        if ($from === false || $to === false) {
+            $errors[] = 'Ingresá fechas de vencimiento válidas.';
+            $from = '';
+            $to = '';
+        } elseif ($from !== '' && $to !== '' && $from > $to) {
+            $errors[] = 'La fecha desde no puede ser posterior a la fecha hasta.';
+            $from = '';
+            $to = '';
+        }
+
+        return [
+            'buscar' => $search,
+            'desde' => $from,
+            'hasta' => $to,
+            'errores' => $errors,
+        ];
+    }
+
+    private function readOptionalDate(string $name): string|false
+    {
+        $input = $this->request->getGet($name);
+        if ($input === null || $input === '') {
+            return '';
+        }
+        if (! is_string($input)) {
+            return false;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $input);
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if (
+            $date === false
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            || $date->format('Y-m-d') !== $input
+        ) {
+            return false;
+        }
+
+        return $input;
     }
 
     private function getYearQueryParameter(string $name, int $default): ?int

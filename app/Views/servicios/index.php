@@ -12,6 +12,7 @@ $iconoServicio = static function (array $servicio): string {
         str_contains($identificador, 'gas') => 'local_fire_department',
         str_contains($identificador, 'internet') || str_contains($identificador, 'wifi') => 'wifi',
         str_contains($identificador, 'televis') => 'tv',
+        str_contains($identificador, 'telefon') => 'phone',
         str_contains($identificador, 'expensa') || str_contains($identificador, 'consorcio') => 'receipt_long',
         default => 'miscellaneous_services',
     };
@@ -41,6 +42,7 @@ $editandoAsociacion = $editAssociationId !== null;
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/servicios-asociados.css') ?>?v=7">
   <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
 
 </head>
 <body class="services-associations-page">
@@ -207,7 +209,7 @@ $editandoAsociacion = $editAssociationId !== null;
                           default => 'storefront',
                       };
                     ?>
-                    <tr>
+                    <tr data-service-association>
                       <td data-label="Inmueble vinculado"><div class="property-cell">
                       <span class="property-icon icon"><?= esc($iconoTipo) ?></span>
                       <div class="property-info">
@@ -265,12 +267,16 @@ $editandoAsociacion = $editAssociationId !== null;
                   <?php endforeach ?>
                   </tbody>
                 </table>
+                <p class="list-pagination-summary" role="status" aria-live="polite"></p>
+                <nav class="list-pagination" aria-label="Páginas de inmuebles asociados" hidden></nav>
                 </div>
               <?php endif ?>
             </div>
           </article>
         <?php endforeach ?>
       </section>
+      <p id="servicePageSummary" class="list-pagination-summary" role="status" aria-live="polite"></p>
+      <nav id="servicePagination" class="list-pagination" aria-label="Páginas de servicios asociados" hidden></nav>
       <div class="empty" id="empty-state">No se encontraron servicios con esos filtros.</div>
       <?php else: ?>
         <div class="empty visible" id="empty-state" role="status">
@@ -383,6 +389,7 @@ $editandoAsociacion = $editAssociationId !== null;
   <?= view('partials/confirmation_dialog') ?>
   <script src="<?= base_url('js/confirmation-dialog.js') ?>?v=1"></script>
   <script src="<?= base_url('js/sidebar.js') ?>"></script>
-  <script src="<?= base_url('js/servicios.js') ?>?v=7"></script>
+  <script src="<?= base_url('js/list-pagination.js') ?>?v=<?= hash_file('sha256', FCPATH . 'js/list-pagination.js') ?>"></script>
+  <script src="<?= base_url('js/servicios.js') ?>?v=8"></script>
 </body>
 </html>

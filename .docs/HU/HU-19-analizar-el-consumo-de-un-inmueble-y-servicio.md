@@ -73,3 +73,19 @@ Y si un inmueble propio no tiene consumos, el informe muestra un estado vacío e
 | Analizar un inmueble propio por servicio | RF-HU19-01, RF-HU19-02 | CP-HU19-01; `OwnerConsumptionReportModel::findAnnualMetricsForProperty()` |
 | Interpretar el gráfico anual | RF-HU19-03 | CP-HU19-02; `owner-consumption-report.js` |
 | Proteger datos y comunicar vacíos | RF-HU19-04 | CP-HU19-03; `Home::ownerConsumptionReport()` y filtro de rol `Propietario` |
+
+### Complemento confirmado — Paginación y búsqueda de consumos (12/12/2026)
+
+#### RF-HU19-05 — Buscar y paginar servicios del informe
+
+El informe anual debe permitir buscar los servicios visibles por nombre, proveedor o unidad. Debe mostrar como máximo diez servicios por página; los filtros de inmueble y años siguen delimitando los datos del informe.
+
+#### CP-HU19-04 — Filtrar el consumo anual sin mezclar servicios
+
+```gherkin
+Dado un propietario que consulta más de diez servicios de un inmueble
+Cuando busca por nombre de servicio, proveedor o unidad
+Entonces el informe muestra hasta diez servicios coincidentes por página
+Y conserva los años comparados y la unidad de cada servicio
+Y si no hay coincidencias informa que la búsqueda no obtuvo resultados
+```

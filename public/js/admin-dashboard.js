@@ -91,18 +91,29 @@
   const consumptionServices = document.getElementById('adminConsumptionServices');
   const consumptionStatus = document.getElementById('adminConsumptionStatus');
   const consumptionRetry = document.getElementById('adminConsumptionRetry');
+  const consumptionSearch = document.getElementById('adminConsumptionSearch');
+  const consumptionResultCount = document.getElementById('adminConsumptionResultCount');
+  const consumptionPagination = document.getElementById('adminConsumptionPagination');
   const invoiceDialog = document.getElementById('adminInvoiceHistoryDialog');
   const invoiceDialogTitle = document.getElementById('adminInvoiceHistoryTitle');
   const invoiceDialogOwner = document.getElementById('adminInvoiceHistoryOwner');
   const invoiceDialogStatus = document.getElementById('adminInvoiceHistoryStatus');
   const invoiceDialogContent = document.getElementById('adminInvoiceHistoryContent');
+  const invoiceDialogPagination = document.getElementById('adminInvoiceHistoryPagination');
+  const invoiceDialogFilters = document.getElementById('adminInvoiceHistoryFilters');
+  const invoiceDialogSearch = document.getElementById('adminInvoiceHistorySearch');
+  const invoiceDialogState = document.getElementById('adminInvoiceHistoryState');
+  const invoiceDialogFrom = document.getElementById('adminInvoiceHistoryFrom');
+  const invoiceDialogTo = document.getElementById('adminInvoiceHistoryTo');
   const invoiceDialogRetry = document.getElementById('adminInvoiceHistoryRetry');
   const invoiceDialogClose = document.getElementById('adminInvoiceHistoryClose');
   let latestConsumptionRequest = 0;
   let latestInvoiceHistoryRequest = 0;
+  let invoiceHistoryPage = 1;
   let selectedPropertyId = null;
   let selectedPropertyName = '';
   let selectedPropertyOwner = '';
+  let serviceConsumptionData = [];
 
   function formatConsumption(value, unit) {
     return new Intl.NumberFormat('es-AR', { maximumFractionDigits: 3 }).format(value) + ' ' + unit;
@@ -110,39 +121,64 @@
 
   function renderServiceConsumption(services) {
     consumptionServices.replaceChildren();
-    if (services.length === 0) {
+    const query = consumptionSearch.value.trim().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+    const filteredServices = services.map(function (service) {
+      const serviceMatches = [service.nombre, service.proveedor, service.unidad]
+        .join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
+        .includes(query);
+      const matchingProperties = service.inmuebles.filter(function (property) {
+        return [property.nombre, property.propietario].join(' ')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
+          .includes(query);
+      });
+      return {
+        ...service,
+        inmuebles: query === '' || serviceMatches ? service.inmuebles : matchingProperties,
+        matches: query === '' || serviceMatches || matchingProperties.length > 0,
+      };
+    }).filter(function (service) { return service.matches; });
+
+    if (filteredServices.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'admin-overdue-empty';
-      empty.textContent = 'No hay consumos registrados para el año seleccionado.';
+      empty.textContent = services.length === 0
+        ? 'No hay consumos registrados para el año seleccionado.'
+        : 'No hay servicios, inmuebles ni propietarios que coincidan con la búsqueda.';
       consumptionServices.appendChild(empty);
+      consumptionPagination.hidden = true;
+      consumptionResultCount.textContent = services.length === 0 ? '' : '0 servicios';
       return;
     }
 
-    const servicesByUnit = new Map();
-    services.forEach(function (service) {
-      if (!servicesByUnit.has(service.unidad)) servicesByUnit.set(service.unidad, []);
-      servicesByUnit.get(service.unidad).push(service);
-    });
-
-    servicesByUnit.forEach(function (unitServices, unit) {
-      const group = document.createElement('section');
-      group.className = 'admin-consumption-unit-group';
-      const groupTitle = document.createElement('h3');
-      groupTitle.className = 'admin-consumption-unit-heading';
-      groupTitle.textContent = 'Consumos expresados en ' + unit;
-      group.appendChild(groupTitle);
-
-      unitServices.forEach(function (service, serviceIndex) {
+    const serviceCards = [];
+    const unitGroups = new Map();
+    const unitRanks = new Map();
+    filteredServices.forEach(function (service) {
+        let unitGroup = unitGroups.get(service.unidad);
+        if (!unitGroup) {
+          unitGroup = document.createElement('section');
+          unitGroup.className = 'admin-consumption-unit-group';
+          const groupTitle = document.createElement('h3');
+          groupTitle.className = 'admin-consumption-unit-heading';
+          groupTitle.textContent = 'Consumos expresados en ' + service.unidad;
+          unitGroup.appendChild(groupTitle);
+          unitGroups.set(service.unidad, unitGroup);
+          consumptionServices.appendChild(unitGroup);
+        }
+        const unitRank = (unitRanks.get(service.unidad) || 0) + 1;
+        unitRanks.set(service.unidad, unitRank);
         const card = document.createElement('article');
         card.className = 'admin-consumption-service';
+        card.dataset.consumptionService = '';
         const header = document.createElement('div');
         header.className = 'admin-consumption-service-header';
         const titleGroup = document.createElement('div');
         const serviceRank = document.createElement('span');
         serviceRank.className = 'admin-consumption-rank';
-        serviceRank.textContent = serviceIndex === 0
-          ? 'Mayor consumo en ' + unit
-          : 'Posición ' + (serviceIndex + 1) + ' en ' + unit;
+        serviceRank.textContent = unitRank === 1
+          ? 'Mayor consumo en ' + service.unidad
+          : 'Posición ' + unitRank + ' en ' + service.unidad;
         const title = document.createElement('h4');
         title.textContent = service.nombre;
         const provider = document.createElement('p');
@@ -220,11 +256,31 @@
           propertyList.appendChild(item);
         });
 
-        card.append(header, propertyList);
-        group.appendChild(card);
-      });
+        const propertySummary = document.createElement('p');
+        propertySummary.className = 'list-pagination-summary';
+        const propertyPagination = document.createElement('nav');
+        propertyPagination.className = 'list-pagination';
+        propertyPagination.setAttribute('aria-label', 'Páginas de inmuebles para ' + service.nombre);
+        card.append(header, propertyList, propertySummary, propertyPagination);
+        unitGroup.appendChild(card);
+        window.createListPaginator(
+          Array.from(propertyList.children),
+          propertyPagination,
+          propertySummary,
+          'inmuebles',
+        ).update(Array.from(propertyList.children), false);
+        serviceCards.push(card);
+    });
 
-      consumptionServices.appendChild(group);
+    window.createListPaginator(
+      serviceCards,
+      consumptionPagination,
+      consumptionResultCount,
+      'servicios',
+    ).update(serviceCards, false);
+    unitGroups.forEach(function (group) {
+      group.hidden = !Array.from(group.querySelectorAll('.admin-consumption-service'))
+        .some(function (card) { return !card.hidden; });
     });
   }
 
@@ -247,7 +303,8 @@
       if (!Array.isArray(result.services)) throw new Error('La respuesta del informe no es válida.');
       if (requestId !== latestConsumptionRequest) return;
 
-      renderServiceConsumption(result.services);
+      serviceConsumptionData = result.services;
+      renderServiceConsumption(serviceConsumptionData);
       consumptionServices.hidden = false;
       consumptionStatus.textContent = result.services.length === 0
         ? 'No hay consumo registrado en ' + result.year + '.'
@@ -275,6 +332,8 @@
 
   function renderInvoiceHistory(history) {
     invoiceDialogContent.replaceChildren();
+    invoiceDialogPagination.replaceChildren();
+    invoiceDialogPagination.hidden = history.page_count <= 1;
     if (history.invoices.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'admin-overdue-empty';
@@ -317,6 +376,26 @@
     });
     table.append(tableHead, tableBody);
     invoiceDialogContent.appendChild(table);
+
+    const addPageButton = function (label, page, disabled = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener('click', function () {
+        invoiceHistoryPage = page;
+        loadInvoiceHistory();
+      });
+      invoiceDialogPagination.appendChild(button);
+    };
+    if (history.page_count > 1) {
+      if (history.page > 1) addPageButton('Anterior', history.page - 1);
+      const pageLabel = document.createElement('span');
+      pageLabel.textContent = 'Página ' + history.page + ' de ' + history.page_count
+        + ' · ' + history.total + ' facturas';
+      invoiceDialogPagination.appendChild(pageLabel);
+      if (history.page < history.page_count) addPageButton('Siguiente', history.page + 1);
+    }
   }
 
   async function loadInvoiceHistory() {
@@ -326,8 +405,14 @@
       consumptionDashboard.dataset.invoiceHistoryUrl + '/' + encodeURIComponent(selectedPropertyId) + '/facturas',
       window.location.origin,
     );
+    url.searchParams.set('page', String(invoiceHistoryPage));
+    if (invoiceDialogSearch.value.trim()) url.searchParams.set('buscar', invoiceDialogSearch.value.trim());
+    if (invoiceDialogState.value) url.searchParams.set('estado', invoiceDialogState.value);
+    if (invoiceDialogFrom.value) url.searchParams.set('desde', invoiceDialogFrom.value);
+    if (invoiceDialogTo.value) url.searchParams.set('hasta', invoiceDialogTo.value);
     invoiceDialogStatus.textContent = 'Cargando facturas…';
     invoiceDialogContent.hidden = true;
+    invoiceDialogPagination.hidden = true;
     invoiceDialogRetry.hidden = true;
 
     try {
@@ -343,9 +428,9 @@
       invoiceDialogTitle.textContent = 'Facturas · ' + result.property.nombre;
       invoiceDialogOwner.textContent = 'Propietario: ' + result.property.propietario;
       invoiceDialogContent.hidden = false;
-      invoiceDialogStatus.textContent = result.invoices.length === 0
-        ? 'No hay facturas registradas para este inmueble.'
-        : result.invoices.length + ' facturas, de la más reciente a la más antigua.';
+      invoiceDialogStatus.textContent = result.total === 0
+        ? 'No hay facturas que coincidan con los filtros de este inmueble.'
+        : result.total + ' facturas encontradas · página ' + result.page + ' de ' + result.page_count + '.';
     } catch (error) {
       if (requestId !== latestInvoiceHistoryRequest) return;
       invoiceDialogStatus.textContent = error instanceof Error
@@ -362,6 +447,11 @@
     selectedPropertyId = button.dataset.propertyId;
     selectedPropertyName = button.dataset.propertyName;
     selectedPropertyOwner = button.dataset.propertyOwner;
+    invoiceDialogSearch.value = '';
+    invoiceDialogState.value = '';
+    invoiceDialogFrom.value = '';
+    invoiceDialogTo.value = '';
+    invoiceHistoryPage = 1;
     invoiceDialogTitle.textContent = 'Facturas · ' + selectedPropertyName;
     invoiceDialogOwner.textContent = 'Propietario: ' + selectedPropertyOwner;
     invoiceDialogStatus.textContent = 'Cargando facturas…';
@@ -370,8 +460,20 @@
     invoiceDialog.showModal();
     loadInvoiceHistory();
   });
+  consumptionSearch.addEventListener('input', function () {
+    renderServiceConsumption(serviceConsumptionData);
+  });
   consumptionYearSelect.addEventListener('change', loadServiceConsumption);
   consumptionRetry.addEventListener('click', loadServiceConsumption);
+  invoiceDialogFilters.addEventListener('submit', function (event) {
+    event.preventDefault();
+    invoiceHistoryPage = 1;
+    loadInvoiceHistory();
+  });
+  invoiceDialogFilters.addEventListener('reset', function () {
+    invoiceHistoryPage = 1;
+    window.setTimeout(loadInvoiceHistory, 0);
+  });
   invoiceDialogClose.addEventListener('click', function () { invoiceDialog.close(); });
   invoiceDialogRetry.addEventListener('click', loadInvoiceHistory);
   invoiceDialog.addEventListener('click', function (event) {

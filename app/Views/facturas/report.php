@@ -3,6 +3,33 @@
 $formatAmount = static fn ($value): string => '$ ' . number_format((float) $value, 2, ',', '.');
 $formatDate = static fn ($value): string => $value ? date('d/m/Y', strtotime($value)) : '—';
 $formatPeriod = static fn ($value): string => $value ? date('m/Y', strtotime($value)) : '—';
+$pageUrl = static function (int $page, string $pageParameter, string $anchor) use ($buscar, $estado, $desde, $hasta): string {
+    $query = array_filter([
+        'buscar' => $buscar,
+        'estado' => $estado,
+        'desde' => $desde,
+        'hasta' => $hasta,
+    ], static fn (string $value): bool => $value !== '');
+    $query[$pageParameter] = $page;
+
+    return site_url('facturas/informe') . '?' . http_build_query($query) . '#' . $anchor;
+};
+$renderPagination = static function (array $pageData, string $pageParameter, string $anchor, string $label) use ($pageUrl): void {
+    if ($pageData['page_count'] <= 1) {
+        return;
+    }
+    ?>
+    <nav class="invoice-pagination" aria-label="Páginas de <?= esc($label) ?>">
+      <?php if ($pageData['page'] > 1): ?>
+        <a href="<?= esc($pageUrl($pageData['page'] - 1, $pageParameter, $anchor), 'attr') ?>">Anterior</a>
+      <?php endif ?>
+      <span>Página <?= esc((string) $pageData['page']) ?> de <?= esc((string) $pageData['page_count']) ?> · <?= esc((string) $pageData['total']) ?> registros</span>
+      <?php if ($pageData['page'] < $pageData['page_count']): ?>
+        <a href="<?= esc($pageUrl($pageData['page'] + 1, $pageParameter, $anchor), 'attr') ?>">Siguiente</a>
+      <?php endif ?>
+    </nav>
+    <?php
+};
 
 $renderRows = static function (array $invoices, string $dateField = 'fecha_vencimiento_efectivo') use ($formatAmount, $formatDate, $formatPeriod): void {
     foreach ($invoices as $invoice): ?>
@@ -72,15 +99,8 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
         </div>
       </section>
 
-      <?= view('facturas/_filters', [
-        'action' => site_url('facturas/informe'),
-        'buscar' => $buscar,
-        'estado' => $estado,
-        'desde' => $desde,
-        'hasta' => $hasta,
-        'filterErrors' => $filterErrors,
-      ]) ?>
       <?= view('facturas/_dashboard', ['dashboard' => $dashboard]) ?>
+
       <p class="invoice-results-count invoice-report-results-count" role="status">
         <?php if ($buscar !== ''): ?>
           La búsqueda coincide con <?= esc($totalCoincidencias) ?> de <?= esc($totalFacturas) ?> facturas:
@@ -123,6 +143,16 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
         </article>
       </section>
 
+      
+      <?= view('facturas/_filters', [
+        'action' => site_url('facturas/informe'),
+        'buscar' => $buscar,
+        'estado' => $estado,
+        'desde' => $desde,
+        'hasta' => $hasta,
+        'filterErrors' => $filterErrors,
+      ]) ?>
+
       <section class="service-card invoice-report-section" aria-labelledby="pending-invoices-title">
         <div class="invoice-list-head">
           <div class="invoice-report-heading">
@@ -151,6 +181,7 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
             </table>
           </div>
         <?php endif ?>
+        <?php $renderPagination($pagePendientes, 'pendientes_page', 'pending-invoices-title', 'facturas pendientes') ?>
       </section>
 
       <section class="service-card invoice-report-section" aria-labelledby="overdue-invoices-title">
@@ -195,6 +226,7 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
             </table>
           </div>
         <?php endif ?>
+        <?php $renderPagination($pageVencidas, 'vencidas_page', 'overdue-invoices-title', 'facturas vencidas') ?>
       </section>
 
       <section class="service-card invoice-report-section" aria-labelledby="paid-invoices-title">
@@ -225,6 +257,7 @@ $renderRows = static function (array $invoices, string $dateField = 'fecha_venci
             </table>
           </div>
         <?php endif ?>
+        <?php $renderPagination($pagePagadas, 'pagadas_page', 'paid-invoices-title', 'facturas pagadas') ?>
       </section>
     </main>
   </div>
