@@ -46,6 +46,7 @@ $formatNumber = static fn ($value, int $decimals = 0): string => number_format((
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
+  <?= view('partials/theme') ?>
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'inmuebles', 'isAdministrator' => false]) ?>

@@ -21,6 +21,7 @@ $formatPeriod = static fn ($value): string => $value ? date('m/Y', strtotime($va
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <?= view('partials/theme') ?>
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'facturas', 'isAdministrator' => false]) ?>

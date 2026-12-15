@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/admin-home.css') ?>?v=<?= hash_file('sha256', FCPATH . 'css/admin-home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
+  <?= view('partials/theme') ?>
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'home', 'isAdministrator' => true]) ?>

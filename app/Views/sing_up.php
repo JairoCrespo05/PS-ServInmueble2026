@@ -34,6 +34,7 @@ $alertClass = $success !== null && $formError === null && ! $errors ? 'alert-suc
   <link rel="stylesheet" href="<?= base_url('css/styles.css') ?>?v=<?= filemtime(FCPATH . 'css/styles.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/support-modal.css') ?>">
+  <?= view('partials/theme') ?>
 </head>
 <body class="signup-page">
 

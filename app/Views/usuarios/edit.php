@@ -18,6 +18,7 @@ $canChangeRole = $user['activo']
   <link rel="stylesheet" href="<?= base_url('css/sidebar.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/home.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
+  <?= view('partials/theme') ?>
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>

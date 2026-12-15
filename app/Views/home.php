@@ -24,6 +24,7 @@ foreach ($recentInvoices ?? [] as $invoice) {
   <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/crud-buttons.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <?= view('partials/theme') ?>
 </head>
 <body>
 

@@ -1,0 +1,84 @@
+.theme-toggle {
+  display: inline-flex;
+  min-width: 38px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 1px solid #627d98;
+  border-radius: 8px;
+  background: #fff;
+  color: #102a43;
+  font: 700 22px/1 sans-serif;
+  cursor: pointer;
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #245b86;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .workspace > .topbar,
+  .main-wrapper > .topbar {
+    height: auto;
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .topbar .topbar-right {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .topbar .property-picker {
+    max-width: 100%;
+  }
+
+  .topbar .property-picker select {
+    min-width: 0;
+  }
+
+  :is(.login-page, .signup-page) .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  :is(.login-page, .signup-page) .topbar-nav {
+    width: 100%;
+    order: 2;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+
+  :is(.login-page, .signup-page) .topbar-right {
+    display: none;
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  html[data-theme="dark"] :is(img, video, canvas, iframe, aside.sidebar, .hero-card) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  html[data-theme="dark"] .modal-backdrop {
+    background: rgb(248 226 206 / 65%);
+  }
+
+  /* Los dialogos modales se dibujan en una capa fuera del filtro del documento. */
+  html[data-theme="dark"] dialog[open] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  html[data-theme="dark"] dialog::backdrop {
+    background: rgb(0 0 0 / 65%);
+  }
+}

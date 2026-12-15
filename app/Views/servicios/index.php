@@ -46,6 +46,7 @@ $editandoAsociacion = $editAssociationId !== null;
   <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
 
+  <?= view('partials/theme') ?>
 </head>
 <body class="services-associations-page">
   <?= view('partials/sidebar', ['activeNav' => 'servicios', 'isAdministrator' => false]) ?>

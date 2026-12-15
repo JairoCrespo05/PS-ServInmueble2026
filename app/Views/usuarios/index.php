@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/confirmation-dialog.css') ?>?v=1">
   <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
+  <?= view('partials/theme') ?>
 </head>
 <body>
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>

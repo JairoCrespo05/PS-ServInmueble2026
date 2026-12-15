@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="<?= base_url('css/landing.css') ?>?v=<?= filemtime(FCPATH . 'css/landing.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/brand.css') ?>?v=<?= filemtime(FCPATH . 'css/brand.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <?= view('partials/theme') ?>
 </head>
 <body class="landing-page">
   <header class="landing-header">

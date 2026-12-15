@@ -2,6 +2,12 @@
 
 Proyecto final de la materia Proyecto de Software: gestión de inmuebles, servicios y facturas.
 
+## Apariencia
+
+El botón de la barra superior permite alternar entre modo claro y oscuro.
+La elección se guarda en el navegador de ese dispositivo, no en la cuenta.
+Las imágenes y los comprobantes conservan sus colores originales.
+
 ## Botones ABMC
 
 Las acciones de alta, modificación, baja y detalle comparten

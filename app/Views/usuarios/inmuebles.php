@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="<?= base_url('css/usuarios.css') ?>?v=3">
   <link rel="stylesheet" href="<?= base_url('css/list-pagination.css') ?>?v=<?= filemtime(FCPATH . 'css/list-pagination.css') ?>">
   <link rel="stylesheet" href="<?= base_url('css/state-colors.css') ?>?v=1">
+  <?= view('partials/theme') ?>
 </head>
 <body class="user-properties-page">
   <?= view('partials/sidebar', ['activeNav' => 'usuarios', 'isAdministrator' => true]) ?>
